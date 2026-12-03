@@ -108,6 +108,37 @@ module "eks" {
         ]
       }
     } : {},
+    var.enable_gpu ? {
+      # Nombre nuevo = node group nuevo. Actualizar uno existente obliga a EKS a lanzar
+      # nodos extra a la vez, y con la cuota de 8 vCPU falla (VcpuLimitExceeded).
+      gpu-a10g = {
+        ami_type       = "AL2023_x86_64_NVIDIA"
+        instance_types = [var.gpu_instance_type]
+        min_size       = 1
+        max_size       = 1
+        desired_size   = 1
+        # Con launch template propio, disk_size se ignora: el disco se define aquí.
+        # La imagen de vLLM (~10 GB) y el modelo (~15 GB) no caben en los 20 GB por defecto.
+        block_device_mappings = {
+          xvda = {
+            device_name = "/dev/xvda"
+            ebs = {
+              volume_size           = 150
+              volume_type           = "gp3"
+              delete_on_termination = true
+            }
+          }
+        }
+        labels = { workload = "inference-gpu" }
+        taints = {
+          gpu = {
+            key    = "nvidia.com/gpu"
+            value  = "true"
+            effect = "NO_SCHEDULE"
+          }
+        }
+      }
+    } : {}
   )
 }
 

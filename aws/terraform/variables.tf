@@ -32,3 +32,14 @@ variable "enable_sandbox_nodes" {
   type    = bool
   default = true
 }
+
+# Requiere cuota "Running On-Demand G and VT instances" (aprobada: 8 vCPU).
+variable "enable_gpu" {
+  type    = bool
+  default = false
+}
+
+variable "gpu_instance_type" {
+  type    = string
+  default = "g5.xlarge" # 4 vCPU, 1 x NVIDIA A10G 24 GB
+}

@@ -47,8 +47,12 @@ Prueba con streaming:
 
 ```bash
 curl -N localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
-  -d '{"model":"smollm3-3b","stream":true,"messages":[{"role":"user","content":"Di hola"}],"max_tokens":20}'
+  -d '{"model":"smollm3-3b","stream":true,"max_tokens":30,"messages":[
+        {"role":"system","content":"Responde siempre en español."},
+        {"role":"user","content":"Saluda al público de un seminario en una frase."}]}'
 ```
+
+> El mensaje de sistema fija el idioma. Con prompts muy cortos, SmolLM3 a veces responde en inglés.
 
 ## 3. Ver las métricas 🟢
 

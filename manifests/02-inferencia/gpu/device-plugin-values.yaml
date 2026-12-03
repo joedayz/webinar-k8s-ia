@@ -1,0 +1,5 @@
+# EKS no pone las etiquetas de Node Feature Discovery que el chart espera:
+# se quita esa afinidad y se apunta al node group GPU por su etiqueta.
+affinity: null
+nodeSelector:
+  workload: inference-gpu

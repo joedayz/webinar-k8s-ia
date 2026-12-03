@@ -1,0 +1,66 @@
+# Solo EKS con node group GPU (g5.xlarge, NVIDIA A10G 24 GB).
+# Qwen2.5-7B-Instruct (Apache 2.0) servido con vLLM, API compatible con OpenAI.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm
+  labels: { app: vllm }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }        # una sola GPU: no caben dos pods a la vez
+  selector:
+    matchLabels: { app: vllm }
+  template:
+    metadata:
+      labels: { app: vllm }
+    spec:
+      # El Service se llama "vllm": Kubernetes inyectaría VLLM_PORT=tcp://..., que
+      # vLLM interpreta como su propia variable y no arranca. Se desactiva esa inyección.
+      enableServiceLinks: false
+      nodeSelector:
+        workload: inference-gpu
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.34.0
+          args:
+            - Qwen/Qwen2.5-7B-Instruct
+            - --served-model-name=qwen2.5-7b
+            - --max-model-len=8192
+            - --gpu-memory-utilization=0.90
+            - --port=8000
+          env:
+            - { name: HF_HOME, value: /models }
+          ports:
+            - { name: http, containerPort: 8000 }
+          resources:
+            requests: { cpu: "3", memory: 12Gi }
+            limits: { memory: 14Gi, nvidia.com/gpu: 1 }   # g5.xlarge: 16 GiB en total
+          startupProbe:                 # descarga ~15 GB + carga en GPU
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            failureThreshold: 120       # hasta 20 min
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+          volumeMounts:
+            - { name: models, mountPath: /models }
+            - { name: shm, mountPath: /dev/shm }
+      volumes:
+        - name: models
+          emptyDir: {}
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm
+  labels: { app: vllm }
+spec:
+  selector: { app: vllm }
+  ports:
+    - { name: http, port: 80, targetPort: http }
