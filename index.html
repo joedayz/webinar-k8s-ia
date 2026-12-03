@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubernetes para cargas de IA · Material</title>
+<style>
+body{margin:0;background:#0b1220;color:#e8eefc;font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:48px 28px}
+h1{font-size:40px;margin:0 0 6px}h2{font-size:22px;color:#22d3ee;margin:38px 0 14px}
+p{color:#93a4c8;font-size:18px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+a.card{display:block;background:#16223b;border:1px solid #26365a;border-radius:12px;padding:16px 18px;color:#e8eefc;text-decoration:none}
+a.card:hover{border-color:#4f8cff}
+a.card b{display:block;font-size:17px;margin-bottom:4px}a.card span{color:#93a4c8;font-size:14px}
+code{background:#070d1a;border:1px solid #26365a;border-radius:6px;padding:1px 6px;color:#9fe8ff}
+</style></head><body><main>
+<h1>Kubernetes para cargas de IA</h1>
+<p>Inferencia · Agent Sandbox · AI Gateway — Seminario CNTG, 3 de diciembre de 2026</p>
+
+<h2>Presentaciones</h2>
+<div class="grid">
+<a class="card" href="slides/00-apertura.html"><b>0 · Apertura</b><span>Objetivo, por qué estos productos, infraestructura, local frente a EKS</span></a>
+<a class="card" href="slides/01-plataforma.html"><b>1 · Kubernetes como plataforma para IA</b><span>Recursos, GPU, cuotas, infraestructura necesaria</span></a>
+<a class="card" href="slides/02-inferencia.html"><b>2 · Servicios de inferencia</b><span>Servidores, probes, API OpenAI, Inference Extension</span></a>
+<a class="card" href="slides/03-sandbox.html"><b>3 · Aislamiento de agentes</b><span>Agent Sandbox, gVisor, warm pools, NetworkPolicy</span></a>
+<a class="card" href="slides/04-gateway.html"><b>4 · AI Gateway</b><span>Rutas por modelo, Bedrock sin claves, límites por tokens</span></a>
+<a class="card" href="slides/05-operacion.html"><b>5 · Observabilidad, seguridad y escalado</b><span>Métricas, KEDA, seguridad por capas</span></a>
+<a class="card" href="slides/06-cierre.html"><b>6 · Cierre</b><span>Arquitectura completa, checklist, recursos</span></a>
+</div>
+
+<h2>Laboratorios</h2>
+<div class="grid">
+<a class="card" href="labs/README.md"><b>Preparar el entorno</b><span>Local (k3s) o EKS, versiones, limpieza</span></a>
+<a class="card" href="labs/lab-01-plataforma.md"><b>Lab 1 · Plataforma</b><span>Pods Pending por memoria y por GPU</span></a>
+<a class="card" href="labs/lab-02-inferencia.md"><b>Lab 2 · Inferencia</b><span>SmolLM3-3B con API OpenAI</span></a>
+<a class="card" href="labs/lab-03-sandbox.md"><b>Lab 3 · Sandbox</b><span>Código hostil: pod normal frente a gVisor</span></a>
+<a class="card" href="labs/lab-04-ai-gateway.md"><b>Lab 4 · AI Gateway</b><span>Rutas, Bedrock (EKS) y 429 por tokens</span></a>
+<a class="card" href="labs/lab-05-operacion.md"><b>Lab 5 · Operación</b><span>Grafana, KEDA, carga y NetworkPolicy</span></a>
+</div>
+
+<h2>Antes de empezar</h2>
+<p>Comprueba todas las demos con <code>./scripts/verificar.sh</code>. En las presentaciones: ← → para navegar, F para pantalla completa.</p>
+</main></body></html>

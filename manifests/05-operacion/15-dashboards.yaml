@@ -1,0 +1,204 @@
+# Dashboards que el sidecar de Grafana carga solo (etiqueta grafana_dashboard=1).
+# Fuentes: dashboards/ai-gateway.json (oficial del gateway v1.3.0) y dashboards/modelo.json (propio).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-ai-gateway
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+data:
+  ai-gateway.json: "{\n \"panels\": [\n  {\n   \"datasource\": {\n    \"type\": \"\
+    prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"fieldConfig\": {\n   \
+    \ \"defaults\": {\n     \"color\": {\n      \"mode\": \"thresholds\"\n     }\n\
+    \    },\n    \"overrides\": []\n   },\n   \"gridPos\": {\n    \"h\": 5,\n    \"\
+    w\": 6,\n    \"x\": 0,\n    \"y\": 0\n   },\n   \"id\": 1,\n   \"options\": {\n\
+    \    \"colorMode\": \"value\",\n    \"graphMode\": \"area\",\n    \"reduceOptions\"\
+    : {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n    }\n   },\n   \"targets\"\
+    : [\n    {\n     \"expr\": \"sum(gen_ai_server_request_duration_seconds_count)\"\
+    ,\n     \"legendFormat\": \"requests\",\n     \"refId\": \"A\"\n    }\n   ],\n\
+    \   \"title\": \"Total Requests\",\n   \"type\": \"stat\"\n  },\n  {\n   \"datasource\"\
+    : {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"\
+    fieldConfig\": {\n    \"defaults\": {\n     \"color\": {\n      \"mode\": \"thresholds\"\
+    \n     }\n    },\n    \"overrides\": []\n   },\n   \"gridPos\": {\n    \"h\":\
+    \ 5,\n    \"w\": 6,\n    \"x\": 6,\n    \"y\": 0\n   },\n   \"id\": 2,\n   \"\
+    options\": {\n    \"colorMode\": \"value\",\n    \"graphMode\": \"area\",\n  \
+    \  \"reduceOptions\": {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n  \
+    \  }\n   },\n   \"targets\": [\n    {\n     \"expr\": \"sum(gen_ai_client_token_usage_sum{gen_ai_token_type=~\\\
+    \"input|output\\\"})\",\n     \"legendFormat\": \"tokens\",\n     \"refId\": \"\
+    A\"\n    }\n   ],\n   \"title\": \"Total Tokens (input + output)\",\n   \"type\"\
+    : \"stat\"\n  },\n  {\n   \"datasource\": {\n    \"type\": \"prometheus\",\n \
+    \   \"uid\": \"prometheus\"\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"color\": {\n      \"mode\": \"thresholds\"\n     },\n     \"unit\": \"\
+    s\"\n    },\n    \"overrides\": []\n   },\n   \"gridPos\": {\n    \"h\": 5,\n\
+    \    \"w\": 6,\n    \"x\": 12,\n    \"y\": 0\n   },\n   \"id\": 3,\n   \"options\"\
+    : {\n    \"colorMode\": \"value\",\n    \"graphMode\": \"area\",\n    \"reduceOptions\"\
+    : {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n    }\n   },\n   \"targets\"\
+    : [\n    {\n     \"expr\": \"histogram_quantile(0.95, sum(rate(gen_ai_server_time_to_first_token_seconds_bucket[15m]))\
+    \ by (le))\",\n     \"legendFormat\": \"p95 TTFT\",\n     \"refId\": \"A\"\n \
+    \   }\n   ],\n   \"title\": \"P95 Time to First Token (TTFT)\",\n   \"type\":\
+    \ \"stat\"\n  },\n  {\n   \"datasource\": {\n    \"type\": \"prometheus\",\n \
+    \   \"uid\": \"prometheus\"\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"color\": {\n      \"mode\": \"thresholds\"\n     },\n     \"unit\": \"\
+    s\"\n    },\n    \"overrides\": []\n   },\n   \"gridPos\": {\n    \"h\": 5,\n\
+    \    \"w\": 6,\n    \"x\": 18,\n    \"y\": 0\n   },\n   \"id\": 4,\n   \"options\"\
+    : {\n    \"colorMode\": \"value\",\n    \"graphMode\": \"area\",\n    \"reduceOptions\"\
+    : {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n    }\n   },\n   \"targets\"\
+    : [\n    {\n     \"expr\": \"histogram_quantile(0.95, sum(rate(gen_ai_server_request_duration_seconds_bucket[15m]))\
+    \ by (le))\",\n     \"legendFormat\": \"p95 duration\",\n     \"refId\": \"A\"\
+    \n    }\n   ],\n   \"title\": \"P95 Request Duration\",\n   \"type\": \"stat\"\
+    \n  },\n  {\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\"\
+    : \"prometheus\"\n   },\n   \"description\": \"Breaks down gen_ai_client_token_usage\
+    \ by gen_ai_token_type. Useful for spotting prompt-caching effectiveness and reasoning-token\
+    \ overhead.\",\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"overrides\"\
+    : []\n   },\n   \"gridPos\": {\n    \"h\": 8,\n    \"w\": 12,\n    \"x\": 0,\n\
+    \    \"y\": 5\n   },\n   \"id\": 5,\n   \"options\": {\n    \"legend\": {\n  \
+    \   \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"\
+    orientation\": \"horizontal\"\n   },\n   \"targets\": [\n    {\n     \"expr\"\
+    : \"sum by (gen_ai_token_type) (gen_ai_client_token_usage_sum)\",\n     \"instant\"\
+    : true,\n     \"legendFormat\": \"{{gen_ai_token_type}}\",\n     \"refId\": \"\
+    A\"\n    }\n   ],\n   \"title\": \"Token Usage by Type (input / output / cached\
+    \ / reasoning)\",\n   \"type\": \"barchart\"\n  },\n  {\n   \"datasource\": {\n\
+    \    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"fieldConfig\"\
+    : {\n    \"defaults\": {\n     \"unit\": \"s\"\n    },\n    \"overrides\": []\n\
+    \   },\n   \"gridPos\": {\n    \"h\": 8,\n    \"w\": 12,\n    \"x\": 12,\n   \
+    \ \"y\": 5\n   },\n   \"id\": 6,\n   \"options\": {\n    \"legend\": {\n     \"\
+    displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\"\
+    : {\n     \"mode\": \"multi\"\n    }\n   },\n   \"targets\": [\n    {\n     \"\
+    expr\": \"histogram_quantile(0.50, sum(rate(gen_ai_server_request_duration_seconds_bucket[1m]))\
+    \ by (le))\",\n     \"legendFormat\": \"p50\",\n     \"refId\": \"A\"\n    },\n\
+    \    {\n     \"expr\": \"histogram_quantile(0.95, sum(rate(gen_ai_server_request_duration_seconds_bucket[1m]))\
+    \ by (le))\",\n     \"legendFormat\": \"p95\",\n     \"refId\": \"B\"\n    },\n\
+    \    {\n     \"expr\": \"histogram_quantile(0.99, sum(rate(gen_ai_server_request_duration_seconds_bucket[1m]))\
+    \ by (le))\",\n     \"legendFormat\": \"p99\",\n     \"refId\": \"C\"\n    }\n\
+    \   ],\n   \"title\": \"Request Duration Percentiles (P50 / P95 / P99)\",\n  \
+    \ \"type\": \"timeseries\"\n  },\n  {\n   \"datasource\": {\n    \"type\": \"\
+    prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"description\": \"TTFT\
+    \ measures perceived startup latency; time-per-output-token measures streaming\
+    \ pace (inter-token latency).\",\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"unit\": \"s\"\n    },\n    \"overrides\": []\n   },\n   \"gridPos\": {\n\
+    \    \"h\": 8,\n    \"w\": 12,\n    \"x\": 0,\n    \"y\": 13\n   },\n   \"id\"\
+    : 7,\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n\
+    \     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"\
+    multi\"\n    }\n   },\n   \"targets\": [\n    {\n     \"expr\": \"histogram_quantile(0.95,\
+    \ sum(rate(gen_ai_server_time_to_first_token_seconds_bucket[1m])) by (le))\",\n\
+    \     \"legendFormat\": \"TTFT p95\",\n     \"refId\": \"A\"\n    },\n    {\n\
+    \     \"expr\": \"histogram_quantile(0.95, sum(rate(gen_ai_server_time_per_output_token_seconds_bucket[1m]))\
+    \ by (le))\",\n     \"legendFormat\": \"time/output-token p95\",\n     \"refId\"\
+    : \"B\"\n    }\n   ],\n   \"title\": \"Time to First Token vs Time per Output\
+    \ Token\",\n   \"type\": \"timeseries\"\n  },\n  {\n   \"datasource\": {\n   \
+    \ \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"description\"\
+    : \"gen_ai_original_model is what the client requested; gen_ai_response_model\
+    \ is what the upstream actually returned. A mismatch here means the provider silently\
+    \ swapped models.\",\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"overrides\"\
+    : []\n   },\n   \"gridPos\": {\n    \"h\": 8,\n    \"w\": 12,\n    \"x\": 12,\n\
+    \    \"y\": 13\n   },\n   \"id\": 8,\n   \"options\": {},\n   \"targets\": [\n\
+    \    {\n     \"expr\": \"sum by (gen_ai_original_model, gen_ai_response_model,\
+    \ gen_ai_provider_name) (gen_ai_server_request_duration_seconds_count)\",\n  \
+    \   \"format\": \"table\",\n     \"instant\": true,\n     \"refId\": \"A\"\n \
+    \   }\n   ],\n   \"title\": \"Requests by Original Model vs Response Model\",\n\
+    \   \"transformations\": [\n    {\n     \"id\": \"organize\",\n     \"options\"\
+    : {\n      \"excludeByName\": {\n       \"Time\": true\n      },\n      \"indexByName\"\
+    : {},\n      \"renameByName\": {\n       \"Value\": \"Requests\"\n      }\n  \
+    \   }\n    }\n   ],\n   \"type\": \"table\"\n  },\n  {\n   \"datasource\": {\n\
+    \    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"description\"\
+    : \"Request throughput over time. The stat panels above only show cumulative totals;\
+    \ this shows the trend.\",\n   \"fieldConfig\": {\n    \"defaults\": {},\n   \
+    \ \"overrides\": []\n   },\n   \"gridPos\": {\n    \"h\": 8,\n    \"w\": 12,\n\
+    \    \"x\": 0,\n    \"y\": 21\n   },\n   \"id\": 9,\n   \"options\": {\n    \"\
+    legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n\
+    \    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   },\n   \"targets\"\
+    : [\n    {\n     \"expr\": \"sum(rate(gen_ai_server_request_duration_seconds_count[1m]))\"\
+    ,\n     \"legendFormat\": \"requests/sec\",\n     \"refId\": \"A\"\n    }\n  \
+    \ ],\n   \"title\": \"Request Throughput (QPS)\",\n   \"type\": \"timeseries\"\
+    \n  },\n  {\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\"\
+    : \"prometheus\"\n   },\n   \"description\": \"Token consumption rate by type.\
+    \ Unlike the cumulative Token Usage by Type panel, this tracks the rate directly\
+    \ \\u2014 useful as a proxy for cost burn rate since spend scales with tokens/sec.\"\
+    ,\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"overrides\": []\n   },\n\
+    \   \"gridPos\": {\n    \"h\": 8,\n    \"w\": 12,\n    \"x\": 12,\n    \"y\":\
+    \ 21\n   },\n   \"id\": 10,\n   \"options\": {\n    \"legend\": {\n     \"displayMode\"\
+    : \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n    \
+    \ \"mode\": \"multi\"\n    }\n   },\n   \"targets\": [\n    {\n     \"expr\":\
+    \ \"sum by (gen_ai_token_type) (rate(gen_ai_client_token_usage_sum[1m]))\",\n\
+    \     \"legendFormat\": \"{{gen_ai_token_type}}\",\n     \"refId\": \"A\"\n  \
+    \  }\n   ],\n   \"title\": \"Token Consumption Rate (tokens/sec by type)\",\n\
+    \   \"type\": \"timeseries\"\n  },\n  {\n   \"datasource\": {\n    \"type\": \"\
+    prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"description\": \"Share\
+    \ of requests where gen_ai.error.type was set (non-empty). Note: the gateway currently\
+    \ only records a generic error marker for GenAI requests (no granular reason code),\
+    \ unlike its richer MCP error taxonomy.\",\n   \"fieldConfig\": {\n    \"defaults\"\
+    : {\n     \"color\": {\n      \"mode\": \"thresholds\"\n     },\n     \"unit\"\
+    : \"percentunit\"\n    },\n    \"overrides\": []\n   },\n   \"gridPos\": {\n \
+    \   \"h\": 8,\n    \"w\": 6,\n    \"x\": 0,\n    \"y\": 29\n   },\n   \"id\":\
+    \ 11,\n   \"options\": {\n    \"colorMode\": \"value\",\n    \"graphMode\": \"\
+    area\",\n    \"reduceOptions\": {\n     \"calcs\": [\n      \"lastNotNull\"\n\
+    \     ]\n    }\n   },\n   \"targets\": [\n    {\n     \"expr\": \"sum(gen_ai_server_request_duration_seconds_count{error_type!=\\\
+    \"\\\"}) / sum(gen_ai_server_request_duration_seconds_count)\",\n     \"legendFormat\"\
+    : \"error rate\",\n     \"refId\": \"A\"\n    }\n   ],\n   \"title\": \"Error\
+    \ Rate\",\n   \"type\": \"stat\"\n  },\n  {\n   \"datasource\": {\n    \"type\"\
+    : \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"description\": \"\
+    Success rate per model \\u2014 useful for spotting a specific model degrading\
+    \ while others stay healthy. Grouped by gen_ai_original_model only, so if the\
+    \ same model name is served through more than one AIServiceBackend, this panel\
+    \ won't distinguish between them.\",\n   \"fieldConfig\": {\n    \"defaults\"\
+    : {\n     \"unit\": \"percentunit\"\n    },\n    \"overrides\": []\n   },\n  \
+    \ \"gridPos\": {\n    \"h\": 8,\n    \"w\": 18,\n    \"x\": 6,\n    \"y\": 29\n\
+    \   },\n   \"id\": 12,\n   \"options\": {},\n   \"targets\": [\n    {\n     \"\
+    expr\": \"1 - ((sum by (gen_ai_original_model) (gen_ai_server_request_duration_seconds_count{error_type!=\\\
+    \"\\\"})) or (sum by (gen_ai_original_model) (gen_ai_server_request_duration_seconds_count)\
+    \ * 0)) / sum by (gen_ai_original_model) (gen_ai_server_request_duration_seconds_count)\"\
+    ,\n     \"format\": \"table\",\n     \"instant\": true,\n     \"refId\": \"A\"\
+    \n    }\n   ],\n   \"title\": \"Success Rate by Model\",\n   \"transformations\"\
+    : [\n    {\n     \"id\": \"organize\",\n     \"options\": {\n      \"excludeByName\"\
+    : {\n       \"Time\": true\n      },\n      \"indexByName\": {},\n      \"renameByName\"\
+    : {\n       \"Value\": \"Success Rate\"\n      }\n     }\n    }\n   ],\n   \"\
+    type\": \"table\"\n  }\n ],\n \"refresh\": \"5s\",\n \"schemaVersion\": 39,\n\
+    \ \"tags\": [\n  \"envoy-ai-gateway\",\n  \"genai\"\n ],\n \"time\": {\n  \"from\"\
+    : \"now-15m\",\n  \"to\": \"now\"\n },\n \"timezone\": \"browser\",\n \"title\"\
+    : \"Envoy AI Gateway - GenAI Overview\",\n \"uid\": \"aigw-genai\"\n}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-modelo
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+data:
+  modelo.json: "{\n \"uid\": \"llm-model\",\n \"title\": \"Modelo propio (llama.cpp)\
+    \ - webinar\",\n \"schemaVersion\": 39,\n \"refresh\": \"5s\",\n \"time\": {\n\
+    \  \"from\": \"now-15m\",\n  \"to\": \"now\"\n },\n \"panels\": [\n  {\n   \"\
+    id\": 1,\n   \"type\": \"timeseries\",\n   \"title\": \"Peticiones en proceso\
+    \ + en cola (se\\u00f1al de KEDA)\",\n   \"datasource\": {\n    \"type\": \"prometheus\"\
+    ,\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"h\": 8,\n    \"\
+    w\": 12,\n    \"x\": 0,\n    \"y\": 0\n   },\n   \"fieldConfig\": {\n    \"defaults\"\
+    : {\n     \"unit\": \"short\"\n    },\n    \"overrides\": []\n   },\n   \"targets\"\
+    : [\n    {\n     \"refId\": \"A\",\n     \"datasource\": {\n      \"type\": \"\
+    prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum(llamacpp:requests_processing{namespace=\\\
+    \"default\\\"}) + sum(llamacpp:requests_deferred{namespace=\\\"default\\\"})\"\
+    ,\n     \"legendFormat\": \"cola total\"\n    }\n   ]\n  },\n  {\n   \"id\": 2,\n\
+    \   \"type\": \"timeseries\",\n   \"title\": \"R\\u00e9plicas del modelo\",\n\
+    \   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\
+    \n   },\n   \"gridPos\": {\n    \"h\": 8,\n    \"w\": 12,\n    \"x\": 12,\n  \
+    \  \"y\": 0\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\"\
+    : \"short\"\n    },\n    \"overrides\": []\n   },\n   \"targets\": [\n    {\n\
+    \     \"refId\": \"A\",\n     \"datasource\": {\n      \"type\": \"prometheus\"\
+    ,\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"kube_deployment_status_replicas_available{deployment=\\\
+    \"llm\\\"}\",\n     \"legendFormat\": \"disponibles\"\n    }\n   ]\n  },\n  {\n\
+    \   \"id\": 3,\n   \"type\": \"timeseries\",\n   \"title\": \"Tokens/s generados\
+    \ por pod\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\"\
+    : \"prometheus\"\n   },\n   \"gridPos\": {\n    \"h\": 8,\n    \"w\": 12,\n  \
+    \  \"x\": 0,\n    \"y\": 8\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"unit\": \"short\"\n    },\n    \"overrides\": []\n   },\n   \"targets\"\
+    : [\n    {\n     \"refId\": \"A\",\n     \"datasource\": {\n      \"type\": \"\
+    prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"llamacpp:predicted_tokens_seconds\"\
+    ,\n     \"legendFormat\": \"{{pod}}\"\n    }\n   ]\n  },\n  {\n   \"id\": 4,\n\
+    \   \"type\": \"timeseries\",\n   \"title\": \"Tokens generados (ritmo)\",\n \
+    \  \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\
+    \n   },\n   \"gridPos\": {\n    \"h\": 8,\n    \"w\": 12,\n    \"x\": 12,\n  \
+    \  \"y\": 8\n   },\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\"\
+    : \"short\"\n    },\n    \"overrides\": []\n   },\n   \"targets\": [\n    {\n\
+    \     \"refId\": \"A\",\n     \"datasource\": {\n      \"type\": \"prometheus\"\
+    ,\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum(rate(llamacpp:tokens_predicted_total[1m]))\"\
+    ,\n     \"legendFormat\": \"tokens/s\"\n    }\n   ]\n  }\n ]\n}"

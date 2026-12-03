@@ -1,0 +1,61 @@
+# SmolLM3-3B (Hugging Face, Apache 2.0) servido con llama.cpp en CPU, API compatible con OpenAI.
+# Se desactiva el modo de razonamiento (<think>) para respuestas directas en la demo.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm
+  labels: { app: llm }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: llm }
+  template:
+    metadata:
+      labels: { app: llm }
+    spec:
+      initContainers:
+        - name: model
+          image: curlimages/curl:8.11.1
+          env:
+            - name: URL
+              value: https://huggingface.co/ggml-org/SmolLM3-3B-GGUF/resolve/main/SmolLM3-Q4_K_M.gguf
+          command: ["sh", "-c", "[ -s /models/m.gguf ] || curl -fL --retry 3 -o /models/m.gguf \"$URL\""]
+          volumeMounts:
+            - { name: models, mountPath: /models }
+      containers:
+        - name: server
+          image: ghcr.io/ggml-org/llama.cpp@sha256:7749304db2a3d77d469eaebd7c7d094a54e132ad3e060955531bca4cdcba0373  # server, fijada el 2-dic-2026
+          args: ["-m", "/models/m.gguf", "--alias", "smollm3-3b", "--host", "0.0.0.0", "--port", "8080",
+                 "--metrics", "--jinja", "--chat-template-kwargs", '{"enable_thinking":false}',
+                 "--parallel", "2", "--ctx-size", "4096", "--threads", "3"]
+          ports:
+            - { name: http, containerPort: 8080 }
+          resources:
+            requests: { cpu: 2500m, memory: 4Gi }
+            limits: { memory: 4Gi }
+          startupProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 20
+          volumeMounts:
+            - { name: models, mountPath: /models, readOnly: true }
+      terminationGracePeriodSeconds: 60
+      volumes:
+        - name: models
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm
+  labels: { app: llm }
+spec:
+  selector: { app: llm }
+  ports:
+    - { name: http, port: 80, targetPort: http }

@@ -1,0 +1,15 @@
+# --- Material del instructor (no se publica) ---
+docs/
+slides/_src/
+scripts/build-slides.py
+
+# --- Terraform: estado, planes y logs (contienen datos de la cuenta AWS) ---
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+tfplan*
+*.log
+
+# --- Sistema ---
+.DS_Store

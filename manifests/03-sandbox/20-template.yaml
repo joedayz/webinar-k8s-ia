@@ -1,0 +1,30 @@
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: python-gvisor
+  namespace: agentes
+spec:
+  podTemplate:
+    spec:
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: py
+          image: python:3.12-slim
+          command: ["sleep", "infinity"]
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+  # Denegar todo salvo DNS (el controlador crea una NetworkPolicy por sandbox).
+  networkPolicy:
+    egress:
+      - ports:
+          - { protocol: UDP, port: 53 }
+          - { protocol: TCP, port: 53 }

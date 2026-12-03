@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1 · Kubernetes como plataforma para IA</title>
+<style>:root{
+  --bg:#070b17;--card:#111a30;--card2:#0d1528;--line:#22325a;--tx:#eef3ff;--mut:#9aabd0;--dim:#5f719a;
+  --blue:#5b8cff;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--violet:#a78bfa;
+  --acc:var(--blue);--acc2:var(--cyan);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#03060e;color:var(--tx);font-family:Inter,-apple-system,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;border-radius:14px;
+  background:radial-gradient(900px 520px at 0% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),
+             radial-gradient(700px 500px at 100% 100%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 60%),var(--bg);
+  box-shadow:0 24px 90px #000c}
+.slide{position:absolute;inset:0;padding:58px 76px 70px;display:none;flex-direction:column;animation:in .4s ease}
+.slide.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* tipografía */
+h1{font-size:64px;line-height:1.05;font-weight:850;letter-spacing:-.025em}
+h2{font-size:42px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin-bottom:28px}
+h3{font-size:24px;font-weight:750;margin-bottom:6px}
+p,li{font-size:24px;line-height:1.45;color:#d6e0f7}
+.lead{font-size:26px;color:var(--mut);line-height:1.45;max-width:1000px}
+.sm,.sm p,.sm li{font-size:20px}
+.mut{color:var(--mut)}.dim{color:var(--dim)}
+b,strong{color:#fff;font-weight:750}
+.grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+ul.clean{list-style:none;padding:0}ul.clean li{margin:10px 0;padding-left:34px;position:relative}
+ul.clean li:before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--acc)}
+ul.check{list-style:none;padding:0}ul.check li{margin:12px 0;padding-left:44px;position:relative}
+ul.check li:before{content:"✓";position:absolute;left:0;top:.05em;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--green) 22%,transparent);color:var(--green);font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+ul.cross li:before{content:"✕";background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
+code{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;background:#0a1226;border:1px solid var(--line);padding:1px 8px;border-radius:7px;font-size:.84em;color:#a5ecff}
+pre{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;background:#050a18;border:1px solid var(--line);border-radius:14px;padding:20px 24px;font-size:19px;line-height:1.5;color:#cfe6ff;white-space:pre;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff08}
+pre .c{color:#62759f}pre .k{color:#ffb86c}pre .s{color:#86efac}pre .h{color:#f9a8d4}
+
+/* layout */
+.cols{display:grid;gap:28px;align-items:stretch}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.c12{grid-template-columns:1fr 1.4fr}.c21{grid-template-columns:1.4fr 1fr}
+.grow{flex:1;min-height:0}
+.center{align-items:center;justify-content:center;text-align:center}
+.bottom{margin-top:auto}
+
+/* tarjetas */
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:20px;padding:24px 26px;box-shadow:0 10px 30px #0006}
+.card p{font-size:21px;color:var(--mut)}
+.card.hl{border-color:color-mix(in srgb,var(--acc) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent),0 14px 40px #0008}
+.card.warn{border-color:#fbbf2490}.card.bad{border-color:#fb718590}.card.good{border-color:#34d39990}
+.ic{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px;
+  background:color-mix(in srgb,var(--acc) 18%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.ic.g{background:#34d39922;border-color:#34d39966}.ic.a{background:#fbbf2422;border-color:#fbbf2466}.ic.r{background:#fb718522;border-color:#fb718566}.ic.v{background:#a78bfa22;border-color:#a78bfa66}.ic.c{background:#22d3ee22;border-color:#22d3ee66}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;
+  background:color-mix(in srgb,var(--acc) 16%,transparent);color:color-mix(in srgb,var(--acc) 70%,white);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);width:max-content}
+.pill.a{background:#fbbf2420;color:#fcd34d;border-color:#fbbf2460}.pill.g{background:#34d39920;color:#6ee7b7;border-color:#34d39960}.pill.r{background:#fb718520;color:#fda4af;border-color:#fb718560}
+
+/* niveles */
+.lvl{position:absolute;top:24px;right:30px;display:flex;gap:8px}
+.lvl span{font-size:13px;font-weight:750;padding:4px 12px;border-radius:999px;border:1px solid;background:#0008}
+.L1{color:var(--green);border-color:#34d39977}.L2{color:#8fb0ff;border-color:#5b8cff77}.L3{color:#fda4af;border-color:#fb718577}
+
+/* números grandes */
+.kpi{font-size:76px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.kpi small{font-size:30px;font-weight:700;color:var(--mut);margin-left:6px}
+
+/* tablas */
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:21px;background:var(--card2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th{color:var(--acc2);text-align:left;padding:14px 18px;font-size:15px;text-transform:uppercase;letter-spacing:.07em;background:#0b1430;border-bottom:1px solid var(--line)}
+td{padding:13px 18px;border-bottom:1px solid #1a2747;color:#d6e0f7;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--green);font-weight:700}td.bad{color:var(--red);font-weight:700}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+
+/* portada y secciones */
+.hero{justify-content:center}
+.hero .kicker{font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin-bottom:22px}
+.hero h1{font-size:76px;margin-bottom:22px}
+.hero .sub{font-size:32px;color:#cfe0ff;font-weight:600}
+.hero .who{margin-top:56px;display:flex;gap:18px;align-items:center;font-size:21px;color:var(--mut)}
+.hero .who b{font-size:24px}
+.sec{justify-content:center}
+.sec .n{font-size:180px;font-weight:900;line-height:.85;letter-spacing:-.05em;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.95}
+.sec h1{margin-top:22px;font-size:64px;max-width:1000px}
+.sec .sub{font-size:28px;color:var(--mut);margin-top:16px}
+.statement{justify-content:center}
+.statement .big{font-size:60px;font-weight:850;line-height:1.15;letter-spacing:-.02em;max-width:1080px}
+.statement .lead{margin-top:28px}
+
+/* demo */
+.demo{justify-content:center;background:linear-gradient(135deg,#fbbf2412,transparent 55%)}
+.demo .tag{font-size:22px;font-weight:900;letter-spacing:.2em;color:#111;background:var(--amber);padding:8px 18px;border-radius:10px;width:max-content;margin-bottom:22px}
+.demo h1{font-size:58px;margin-bottom:34px;max-width:1080px}
+.demo .term{position:absolute;right:70px;bottom:78px;width:430px;font-family:"JetBrains Mono",Menlo,monospace;font-size:16px;background:#050a18;border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:#8be28b;opacity:.9}
+.demo .term:before{content:"● ● ●";display:block;color:#3b4b72;font-size:12px;margin-bottom:8px;letter-spacing:3px}
+
+/* pasos */
+.steps{display:flex;gap:16px;align-items:stretch}
+.steps .st{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.steps .st .num{width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:20px}
+.steps .arrow{display:flex;align-items:center;color:var(--dim);font-size:30px}
+
+/* agenda */
+.agenda{display:flex;flex-direction:column;gap:7px;margin-top:-8px}
+.agenda .it{display:grid;grid-template-columns:110px 54px 1fr 360px;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 20px}
+.agenda .it .t{font-size:20px;font-weight:800;color:var(--acc2)}
+.agenda .it .b{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff}
+.agenda .it .x{font-size:22px;font-weight:700}
+.agenda .it .d{font-size:17px;color:var(--mut)}
+.agenda .it.pause{background:transparent;border-style:dashed;padding:3px 20px}
+.agenda .it.pause .x{font-size:18px;color:var(--mut);font-weight:600}
+
+/* diagramas */
+.diag{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.diag svg{width:100%;height:100%}
+svg text{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* animación por pasos */
+.fade{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}.fade.show{opacity:1;transform:none}
+
+/* pie */
+.foot{position:absolute;left:76px;right:76px;bottom:22px;display:flex;justify-content:space-between;font-size:14px;color:#4d5f88}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.note{font-size:18px;color:var(--dim);margin-top:18px}
+.lab{display:inline-flex;gap:10px;align-items:center;font-size:18px;color:var(--mut);background:#0a1226;border:1px solid var(--line);border-radius:999px;padding:6px 16px;width:max-content}
+
+@media print{html,body{overflow:visible;background:#fff}#stage{position:static;transform:none!important;box-shadow:none;border-radius:0;height:auto}.slide{display:flex!important;position:relative;height:720px;page-break-after:always}.fade{opacity:1}}
+
+.hero-art{position:absolute;right:40px;top:50%;transform:translateY(-50%);width:520px;height:520px;opacity:.95}
+
+/* centrar el contenido en el espacio bajo el título */
+.slide:not(.hero):not(.sec):not(.statement):not(.demo) > h2 + *{margin-top:auto}
+.slide:not(.hero):not(.sec):not(.statement):not(.demo) > :last-child{margin-bottom:auto}
+.slide > .diag{margin-top:0!important;margin-bottom:0!important}
+.slide > p.lead + *{margin-top:0}
+
+:root{--acc:#3b82f6;--acc2:#22d3ee}</style></head>
+<body>
+<div id="stage">
+<!--title:1 · Kubernetes como plataforma para IA-->
+<!--accent:#3b82f6,#22d3ee-->
+
+<section class="slide sec">
+  <div class="n">01</div>
+  <h1>Kubernetes como plataforma para IA</h1>
+  <p class="sub">Lo que ya sabe hacer… y lo que le falta</p>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L1">Fundamentos</span></div>
+  <h2>¿Por qué Kubernetes?</h2>
+  <div class="cols c4">
+    <div class="card"><div class="ic">⚖️</div><h3>Reparte</h3><p>CPU, memoria y GPU entre muchas cargas.</p></div>
+    <div class="card"><div class="ic g">📈</div><h3>Escala</h3><p>Más réplicas con la demanda, menos sin ella.</p></div>
+    <div class="card"><div class="ic v">🧱</div><h3>Aísla</h3><p>Equipos y cargas con namespaces, cuotas y políticas.</p></div>
+    <div class="card"><div class="ic a">🔁</div><h3>Unifica</h3><p>Apps, modelos y agentes con la misma operación.</p></div>
+  </div>
+  <p class="lead" style="margin-top:30px">Y el mismo manifiesto vale en un portátil, en EKS o en un centro de datos propio.</p>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L1">Fundamentos</span></div>
+  <h2>Lo que hace… y lo que no</h2>
+  <div class="cols c2">
+    <div class="card good"><h3 class="ok">✓ Ya lo resuelve</h3>
+      <ul class="check"><li>Programar pods según recursos</li><li>Reiniciar lo que falla</li><li>Escalar réplicas</li><li>Separar equipos</li></ul></div>
+    <div class="card bad"><h3 class="bad">✕ Necesita ayuda</h3>
+      <ul class="check cross"><li>Saber qué es una GPU</li><li>Cargar modelos de varios GB rápido</li><li>Repartir según la cola del modelo</li><li>Aislar código no fiable</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L1">Fundamentos</span><span class="L2">Práctica</span></div>
+  <h2>Tres tipos de carga, tres comportamientos</h2>
+  <div class="cols c3">
+    <div class="card" style="opacity:.6"><div class="ic v">🏋️</div><h3>Entrenamiento</h3><p>Lote que termina. Necesita muchas GPU a la vez.</p><p class="sm" style="margin-top:12px"><code>Job</code> · Kueue</p></div>
+    <div class="card hl"><div class="ic g">⚡</div><h3>Inferencia</h3><p>Servicio continuo. Manda la memoria y la latencia.</p><p class="sm" style="margin-top:12px"><code>Deployment</code> · autoescalado</p></div>
+    <div class="card hl"><div class="ic r">🤖</div><h3>Agentes</h3><p>Efímeros y con estado. Ejecutan código ajeno.</p><p class="sm" style="margin-top:12px"><code>Sandbox</code> · warm pool</p></div>
+  </div>
+  <p class="note bottom">Hoy nos centramos en inferencia y agentes.</p>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Del contenedor a la respuesta</h2>
+  <div class="diag">
+  <svg viewBox="0 0 1120 300">
+    <defs><marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22d3ee"/></marker></defs>
+    <g font-size="21" font-weight="750" fill="#fff" text-anchor="middle">
+      <rect x="10" y="90" width="160" height="110" rx="18" fill="#111a30" stroke="#22325a"/><text x="90" y="135" font-size="30">📦</text><text x="90" y="172">Imagen</text>
+      <rect x="215" y="90" width="160" height="110" rx="18" fill="#111a30" stroke="#22325a"/><text x="295" y="135" font-size="30">💾</text><text x="295" y="172">Pesos</text>
+      <rect x="420" y="70" width="180" height="150" rx="18" fill="#0d3a2c" stroke="#34d399" stroke-width="2.5"/><text x="510" y="125" font-size="30">🧠</text><text x="510" y="162">Pod</text><text x="510" y="190" font-size="15" fill="#a7f3d0" font-weight="500">recursos · probes</text>
+      <rect x="645" y="90" width="160" height="110" rx="18" fill="#111a30" stroke="#22325a"/><text x="725" y="135" font-size="30">🔌</text><text x="725" y="172">Service</text>
+      <rect x="850" y="90" width="160" height="110" rx="18" fill="#13284f" stroke="#5b8cff" stroke-width="2.5"/><text x="930" y="135" font-size="30">🚪</text><text x="930" y="172">Gateway</text>
+    </g>
+    <g stroke="#22d3ee" stroke-width="3" marker-end="url(#b)"><path d="M170 145 H213"/><path d="M375 145 H418"/><path d="M600 145 H643"/><path d="M805 145 H848"/></g>
+    <text x="1065" y="158" font-size="38" text-anchor="middle">💬</text>
+    <rect x="215" y="240" width="390" height="44" rx="12" fill="#3a2e0c" stroke="#fbbf24"/><text x="410" y="269" fill="#fde68a" font-size="18" text-anchor="middle" font-weight="700">⏱ aquí se van los minutos de arranque</text>
+  </svg></div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Pedir recursos con precisión</h2>
+  <div class="cols c2">
+    <pre><span class="c"># Pod de inferencia</span>
+resources:
+  requests:
+    cpu: "2"
+    memory: 6Gi
+  limits:
+    memory: 6Gi
+    <span class="k">nvidia.com/gpu</span>: 1</pre>
+    <ul class="clean">
+      <li><b>requests</b> decide en qué nodo cabe.</li>
+      <li><b>limits</b> decide cuándo se corta.</li>
+      <li>Memoria con límite igual a la petición: sin sorpresas.</li>
+      <li>La GPU se pide en enteros y solo en <code>limits</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Nodos GPU: reservados para quien los necesita</h2>
+  <div class="cols c2">
+    <pre><span class="c"># El nodo GPU lleva una "mancha"</span>
+taints:
+- key: nvidia.com/gpu
+  effect: NoSchedule
+
+<span class="c"># Solo el pod que la tolera entra</span>
+tolerations:
+- key: nvidia.com/gpu
+  operator: Exists</pre>
+    <ul class="clean">
+      <li>El <b>device plugin</b> anuncia la GPU al clúster.</li>
+      <li>El <b>GPU Operator</b> instala driver y plugin.</li>
+      <li>El <b>taint</b> evita que otras cargas ocupen un nodo caro.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L3">Avanzado</span></div>
+  <h2>Compartir una GPU</h2>
+  <div class="cols c3">
+    <div class="card"><div class="ic">🔄</div><h3>Time-slicing</h3><p>Varios pods por turnos. Sin aislamiento de memoria.</p></div>
+    <div class="card"><div class="ic c">✂️</div><h3>MIG</h3><p>La GPU partida en trozos aislados por hardware.</p></div>
+    <div class="card hl"><div class="ic v">🧩</div><h3>DRA</h3><p><code>ResourceClaim</code> describe qué dispositivo hace falta. Estable desde Kubernetes 1.34.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L3">Avanzado</span></div>
+  <h2>Colas para trabajos por lotes</h2>
+  <div class="cols c2">
+    <div class="card"><div class="ic v">📥</div><h3>Kueue</h3><p>Admite trabajos según la cuota de cada equipo y aparca el resto.</p></div>
+    <div class="card"><div class="ic">👥</div><h3>Gang scheduling</h3><p>Un entrenamiento distribuido arranca solo si caben <b>todos</b> sus pods.</p></div>
+  </div>
+  <p class="lead" style="margin-top:30px">Evita lo peor: media tarea ocupando GPU sin poder avanzar.</p>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L1">Fundamentos</span><span class="L2">Práctica</span></div>
+  <h2>Antes de la GPU, la cuota</h2>
+  <div class="cols c2">
+    <ul class="clean">
+      <li>AWS limita las GPU con una <b>cuota por región</b>, medida en vCPU.</li>
+      <li>En cuentas nuevas o con poco uso suele empezar en <b>0</b>.</li>
+      <li>Se solicita en <i>Service Quotas</i>, y puede <b>rechazarse</b>.</li>
+    </ul>
+    <div class="card warn"><span class="pill a">Caso real</span>
+      <h3 style="margin-top:16px">Preparando este seminario</h3>
+      <ul class="clean sm"><li>Cuotas de aceleradores: <b>0</b></li><li>Solicitud: 8 vCPU de GPU</li><li>Respuesta de AWS: <b class="bad">rechazada</b></li></ul>
+      <p style="margin-top:14px;font-size:20px;color:#fde68a">Pide la cuota semanas antes. Es parte del plan, como el presupuesto.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span><span class="L3">Avanzado</span></div>
+  <h2>Qué infraestructura hace falta</h2>
+  <table>
+    <tr><th></th><th>🧪 Laboratorio de hoy</th><th>🏭 Producción con GPU</th></tr>
+    <tr><td><b>Cómputo</b></td><td>CPU, modelo de 3B</td><td><code>g5</code>/<code>g6</code> para 7–8B · <code>p4d</code>/<code>p5</code> para grandes</td></tr>
+    <tr><td><b>Software</b></td><td>Nada extra</td><td>Driver NVIDIA, GPU Operator, DCGM</td></tr>
+    <tr><td><b>Pesos</b></td><td>1,9 GB al arrancar</td><td>15–150 GB en S3 o FSx</td></tr>
+    <tr><td><b>Nodos</b></td><td>Grupo fijo</td><td>Karpenter con nodos GPU</td></tr>
+    <tr><td><b>Cuota</b></td><td>Ya disponible</td><td>Aprobada por AWS</td></tr>
+    <tr><td><b>Coste</b></td><td>≈ 1,1 USD/h todo</td><td>≈ 1–2 USD/h por GPU pequeña</td></tr>
+  </table>
+  <p class="note">Gateway, sandbox y observabilidad son iguales con o sin GPU.</p>
+</section>
+
+<section class="slide demo">
+  <div class="tag">DEMO</div>
+  <h1>¿Por qué no arranca mi pod?</h1>
+  <ul class="check">
+    <li>Qué ofrece cada nodo</li>
+    <li>Un pod que pide demasiada memoria</li>
+    <li>Un pod que pide una GPU que no existe</li>
+  </ul>
+  <div class="term">$ kubectl get pod pide-gpu<br>pide-gpu   0/1   <span style="color:#fbbf24">Pending</span><br><br><span style="color:#fb7185">0/3 nodes: Insufficient nvidia.com/gpu</span></div>
+</section>
+
+<section class="slide">
+  <h2>Para llevarse</h2>
+  <ul class="check" style="font-size:26px">
+    <li>Kubernetes reparte y escala, pero no entiende modelos.</li>
+    <li>Inferencia y agentes son cargas distintas: se tratan distinto.</li>
+    <li>Recursos precisos y nodos caros reservados evitan la mayoría de problemas.</li>
+    <li>Sin cuota no hay GPU. Pídela pronto.</li>
+  </ul>
+  <span class="lab bottom">🧪 Para practicar: <b>lab-01-plataforma.md</b></span>
+</section>
+
+</div>
+<script>(function(){
+const st=document.getElementById('stage'),sl=[...document.querySelectorAll('.slide')];
+let i=0;const bar=document.createElement('div');bar.className='bar';st.appendChild(bar);
+const ft=document.createElement('div');ft.className='foot';st.appendChild(ft);
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);st.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+function show(n){i=Math.max(0,Math.min(sl.length-1,n));sl.forEach((s,k)=>s.classList.toggle('on',k===i));
+ bar.style.width=((i+1)/sl.length*100)+'%';ft.innerHTML='<span>'+document.title+'</span><span>'+(i+1)+' / '+sl.length+'</span>';
+ const f=sl[i].querySelectorAll('.fade');f.forEach(e=>e.classList.remove('show'));sl[i]._f=0;
+ history.replaceState(null,'','#'+(i+1))}
+function next(){const s=sl[i],f=s.querySelectorAll('.fade');if(s._f<f.length){f[s._f++].classList.add('show')}else show(i+1)}
+function prev(){const s=sl[i];if(s._f>0){s.querySelectorAll('.fade')[--s._f].classList.remove('show')}else show(i-1)}
+addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(sl.length-1);
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+st.addEventListener('click',e=>{if(e.clientX>innerWidth*0.3)next();else prev()});
+show(parseInt(location.hash.slice(1)||'1')-1);
+})();
+</script></body></html>

@@ -1,0 +1,30 @@
+# Métricas del servidor de modelo (llama.cpp --metrics).
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: llm
+  namespace: default
+spec:
+  selector:
+    matchLabels: { app: llm }
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+---
+# Métricas del AI Gateway (gen_ai_*) y de Envoy.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: ai-gateway
+  namespace: envoy-gateway-system
+spec:
+  namespaceSelector:
+    matchNames: [envoy-gateway-system]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: envoy
+      app.kubernetes.io/managed-by: envoy-gateway
+      app.kubernetes.io/component: proxy
+  podMetricsEndpoints:
+    - port: aigw-admin
+      path: /metrics

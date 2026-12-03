@@ -1,0 +1,34 @@
+# Generador de carga contra el gateway (Fortio).
+# - Sin cabecera x-tenant-id: así no lo frena el presupuesto de tokens del bloque 4.
+# - stream:true: así el gateway mide el TTFT (tiempo hasta el primer token).
+# - Timeout largo: con el modelo saturado, las peticiones esperan en cola.
+# - -allow-initial-errors: Fortio aborta si fallan las primeras peticiones; aquí queremos ver la cola.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: carga
+  namespace: default
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: fortio
+          image: fortio/fortio:1.69.5
+          args:
+            - load
+            - -c
+            - "6"
+            - -t
+            - 300s
+            - -qps
+            - "0"
+            - -timeout
+            - 240s
+            - -allow-initial-errors
+            - -H
+            - "Content-Type: application/json"
+            - -payload
+            - '{"model":"smollm3-3b","stream":true,"messages":[{"role":"user","content":"Cuenta una historia corta"}],"max_tokens":40}'
+            - http://ai-gateway-envoy.envoy-gateway-system.svc/v1/chat/completions

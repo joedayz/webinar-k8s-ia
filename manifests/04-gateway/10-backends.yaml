@@ -1,0 +1,24 @@
+# Destino 1: modelo propio (llama.cpp dentro del clúster, API OpenAI).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: modelo-propio
+  namespace: default
+spec:
+  endpoints:
+    - fqdn:
+        hostname: llm.default.svc.cluster.local
+        port: 80
+---
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: modelo-propio
+  namespace: default
+spec:
+  schema:
+    name: OpenAI
+  backendRef:
+    name: modelo-propio
+    kind: Backend
+    group: gateway.envoyproxy.io

@@ -1,0 +1,53 @@
+# Solo EKS: Bedrock sin claves (Pod Identity asociado por Terraform).
+# Destino 2: Amazon Bedrock. Sin claves: el rol llega por Pod Identity.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: bedrock
+  namespace: default
+spec:
+  endpoints:
+    - fqdn:
+        hostname: bedrock-runtime.us-east-1.amazonaws.com
+        port: 443
+---
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: bedrock
+  namespace: default
+spec:
+  schema:
+    name: AWSBedrock
+  backendRef:
+    name: bedrock
+    kind: Backend
+    group: gateway.envoyproxy.io
+---
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: BackendSecurityPolicy
+metadata:
+  name: bedrock
+  namespace: default
+spec:
+  targetRefs:
+    - group: aigateway.envoyproxy.io
+      kind: AIServiceBackend
+      name: bedrock
+  type: AWSCredentials
+  awsCredentials:
+    region: us-east-1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: bedrock-tls
+  namespace: default
+spec:
+  targetRefs:
+    - group: gateway.envoyproxy.io
+      kind: Backend
+      name: bedrock
+  validation:
+    wellKnownCACertificates: System
+    hostname: bedrock-runtime.us-east-1.amazonaws.com

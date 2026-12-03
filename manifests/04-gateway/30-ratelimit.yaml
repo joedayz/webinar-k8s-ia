@@ -1,0 +1,30 @@
+# Presupuesto de tokens por tenant (cabecera x-tenant-id). Demo: 400 tokens/hora.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: presupuesto-tokens
+  namespace: default
+spec:
+  targetRefs:
+    - name: ai-gateway
+      kind: Gateway
+      group: gateway.networking.k8s.io
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - clientSelectors:
+            - headers:
+                - { name: x-tenant-id, type: Distinct }
+          limit:
+            requests: 400
+            unit: Hour
+          cost:
+            request:
+              from: Number
+              number: 0
+            response:
+              from: Metadata
+              metadata:
+                namespace: io.envoy.ai_gateway
+                key: llm_total_token

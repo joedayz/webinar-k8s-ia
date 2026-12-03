@@ -1,0 +1,13 @@
+# kube-prometheus-stack reducido para el laboratorio.
+alertmanager: { enabled: false }
+grafana:
+  adminPassword: webinar-k8s-ia   # solo laboratorio; se accede por port-forward
+  defaultDashboardsEnabled: false
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    scrapeInterval: 10s
+    retention: 6h
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }

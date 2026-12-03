@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubernetes para cargas de IA</title>
+<style>:root{
+  --bg:#070b17;--card:#111a30;--card2:#0d1528;--line:#22325a;--tx:#eef3ff;--mut:#9aabd0;--dim:#5f719a;
+  --blue:#5b8cff;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--violet:#a78bfa;
+  --acc:var(--blue);--acc2:var(--cyan);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#03060e;color:var(--tx);font-family:Inter,-apple-system,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;border-radius:14px;
+  background:radial-gradient(900px 520px at 0% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),
+             radial-gradient(700px 500px at 100% 100%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 60%),var(--bg);
+  box-shadow:0 24px 90px #000c}
+.slide{position:absolute;inset:0;padding:58px 76px 70px;display:none;flex-direction:column;animation:in .4s ease}
+.slide.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* tipografía */
+h1{font-size:64px;line-height:1.05;font-weight:850;letter-spacing:-.025em}
+h2{font-size:42px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin-bottom:28px}
+h3{font-size:24px;font-weight:750;margin-bottom:6px}
+p,li{font-size:24px;line-height:1.45;color:#d6e0f7}
+.lead{font-size:26px;color:var(--mut);line-height:1.45;max-width:1000px}
+.sm,.sm p,.sm li{font-size:20px}
+.mut{color:var(--mut)}.dim{color:var(--dim)}
+b,strong{color:#fff;font-weight:750}
+.grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+ul.clean{list-style:none;padding:0}ul.clean li{margin:10px 0;padding-left:34px;position:relative}
+ul.clean li:before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--acc)}
+ul.check{list-style:none;padding:0}ul.check li{margin:12px 0;padding-left:44px;position:relative}
+ul.check li:before{content:"✓";position:absolute;left:0;top:.05em;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--green) 22%,transparent);color:var(--green);font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+ul.cross li:before{content:"✕";background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
+code{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;background:#0a1226;border:1px solid var(--line);padding:1px 8px;border-radius:7px;font-size:.84em;color:#a5ecff}
+pre{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;background:#050a18;border:1px solid var(--line);border-radius:14px;padding:20px 24px;font-size:19px;line-height:1.5;color:#cfe6ff;white-space:pre;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff08}
+pre .c{color:#62759f}pre .k{color:#ffb86c}pre .s{color:#86efac}pre .h{color:#f9a8d4}
+
+/* layout */
+.cols{display:grid;gap:28px;align-items:stretch}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.c12{grid-template-columns:1fr 1.4fr}.c21{grid-template-columns:1.4fr 1fr}
+.grow{flex:1;min-height:0}
+.center{align-items:center;justify-content:center;text-align:center}
+.bottom{margin-top:auto}
+
+/* tarjetas */
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:20px;padding:24px 26px;box-shadow:0 10px 30px #0006}
+.card p{font-size:21px;color:var(--mut)}
+.card.hl{border-color:color-mix(in srgb,var(--acc) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent),0 14px 40px #0008}
+.card.warn{border-color:#fbbf2490}.card.bad{border-color:#fb718590}.card.good{border-color:#34d39990}
+.ic{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px;
+  background:color-mix(in srgb,var(--acc) 18%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.ic.g{background:#34d39922;border-color:#34d39966}.ic.a{background:#fbbf2422;border-color:#fbbf2466}.ic.r{background:#fb718522;border-color:#fb718566}.ic.v{background:#a78bfa22;border-color:#a78bfa66}.ic.c{background:#22d3ee22;border-color:#22d3ee66}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;
+  background:color-mix(in srgb,var(--acc) 16%,transparent);color:color-mix(in srgb,var(--acc) 70%,white);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);width:max-content}
+.pill.a{background:#fbbf2420;color:#fcd34d;border-color:#fbbf2460}.pill.g{background:#34d39920;color:#6ee7b7;border-color:#34d39960}.pill.r{background:#fb718520;color:#fda4af;border-color:#fb718560}
+
+/* niveles */
+.lvl{position:absolute;top:24px;right:30px;display:flex;gap:8px}
+.lvl span{font-size:13px;font-weight:750;padding:4px 12px;border-radius:999px;border:1px solid;background:#0008}
+.L1{color:var(--green);border-color:#34d39977}.L2{color:#8fb0ff;border-color:#5b8cff77}.L3{color:#fda4af;border-color:#fb718577}
+
+/* números grandes */
+.kpi{font-size:76px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.kpi small{font-size:30px;font-weight:700;color:var(--mut);margin-left:6px}
+
+/* tablas */
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:21px;background:var(--card2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th{color:var(--acc2);text-align:left;padding:14px 18px;font-size:15px;text-transform:uppercase;letter-spacing:.07em;background:#0b1430;border-bottom:1px solid var(--line)}
+td{padding:13px 18px;border-bottom:1px solid #1a2747;color:#d6e0f7;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--green);font-weight:700}td.bad{color:var(--red);font-weight:700}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+
+/* portada y secciones */
+.hero{justify-content:center}
+.hero .kicker{font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin-bottom:22px}
+.hero h1{font-size:76px;margin-bottom:22px}
+.hero .sub{font-size:32px;color:#cfe0ff;font-weight:600}
+.hero .who{margin-top:56px;display:flex;gap:18px;align-items:center;font-size:21px;color:var(--mut)}
+.hero .who b{font-size:24px}
+.sec{justify-content:center}
+.sec .n{font-size:180px;font-weight:900;line-height:.85;letter-spacing:-.05em;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.95}
+.sec h1{margin-top:22px;font-size:64px;max-width:1000px}
+.sec .sub{font-size:28px;color:var(--mut);margin-top:16px}
+.statement{justify-content:center}
+.statement .big{font-size:60px;font-weight:850;line-height:1.15;letter-spacing:-.02em;max-width:1080px}
+.statement .lead{margin-top:28px}
+
+/* demo */
+.demo{justify-content:center;background:linear-gradient(135deg,#fbbf2412,transparent 55%)}
+.demo .tag{font-size:22px;font-weight:900;letter-spacing:.2em;color:#111;background:var(--amber);padding:8px 18px;border-radius:10px;width:max-content;margin-bottom:22px}
+.demo h1{font-size:58px;margin-bottom:34px;max-width:1080px}
+.demo .term{position:absolute;right:70px;bottom:78px;width:430px;font-family:"JetBrains Mono",Menlo,monospace;font-size:16px;background:#050a18;border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:#8be28b;opacity:.9}
+.demo .term:before{content:"● ● ●";display:block;color:#3b4b72;font-size:12px;margin-bottom:8px;letter-spacing:3px}
+
+/* pasos */
+.steps{display:flex;gap:16px;align-items:stretch}
+.steps .st{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.steps .st .num{width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:20px}
+.steps .arrow{display:flex;align-items:center;color:var(--dim);font-size:30px}
+
+/* agenda */
+.agenda{display:flex;flex-direction:column;gap:7px;margin-top:-8px}
+.agenda .it{display:grid;grid-template-columns:110px 54px 1fr 360px;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 20px}
+.agenda .it .t{font-size:20px;font-weight:800;color:var(--acc2)}
+.agenda .it .b{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff}
+.agenda .it .x{font-size:22px;font-weight:700}
+.agenda .it .d{font-size:17px;color:var(--mut)}
+.agenda .it.pause{background:transparent;border-style:dashed;padding:3px 20px}
+.agenda .it.pause .x{font-size:18px;color:var(--mut);font-weight:600}
+
+/* diagramas */
+.diag{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.diag svg{width:100%;height:100%}
+svg text{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* animación por pasos */
+.fade{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}.fade.show{opacity:1;transform:none}
+
+/* pie */
+.foot{position:absolute;left:76px;right:76px;bottom:22px;display:flex;justify-content:space-between;font-size:14px;color:#4d5f88}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.note{font-size:18px;color:var(--dim);margin-top:18px}
+.lab{display:inline-flex;gap:10px;align-items:center;font-size:18px;color:var(--mut);background:#0a1226;border:1px solid var(--line);border-radius:999px;padding:6px 16px;width:max-content}
+
+@media print{html,body{overflow:visible;background:#fff}#stage{position:static;transform:none!important;box-shadow:none;border-radius:0;height:auto}.slide{display:flex!important;position:relative;height:720px;page-break-after:always}.fade{opacity:1}}
+
+.hero-art{position:absolute;right:40px;top:50%;transform:translateY(-50%);width:520px;height:520px;opacity:.95}
+
+/* centrar el contenido en el espacio bajo el título */
+.slide:not(.hero):not(.sec):not(.statement):not(.demo) > h2 + *{margin-top:auto}
+.slide:not(.hero):not(.sec):not(.statement):not(.demo) > :last-child{margin-bottom:auto}
+.slide > .diag{margin-top:0!important;margin-bottom:0!important}
+.slide > p.lead + *{margin-top:0}
+
+:root{--acc:#5b8cff;--acc2:#22d3ee}</style></head>
+<body>
+<div id="stage">
+<!--title:Kubernetes para cargas de IA-->
+<!--accent:#5b8cff,#22d3ee-->
+
+<section class="slide hero">
+  <div class="kicker">Seminario CNTG · Xunta de Galicia</div>
+  <h1>Kubernetes para<br><span class="grad">cargas de IA</span></h1>
+  <div class="sub">Inferencia · Agent Sandbox · AI Gateway</div>
+  <div class="who"><div><b>José Amadeo Díaz</b><br>Senior Architect</div><span class="dim">|</span><div>3 de diciembre de 2026<br>16:30 – 20:30</div></div>
+  <svg class="hero-art" viewBox="0 0 520 520">
+    <defs><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5b8cff" stop-opacity=".35"/><stop offset="1" stop-color="#5b8cff" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="260" cy="260" r="250" fill="url(#hg)"/>
+    <circle cx="260" cy="260" r="200" fill="none" stroke="#22325a" stroke-width="2" stroke-dasharray="4 8"/>
+    <circle cx="260" cy="260" r="120" fill="none" stroke="#22325a" stroke-width="2"/>
+    <g stroke="#5b8cff" stroke-width="2" opacity=".7"><line x1="260" y1="260" x2="260" y2="60"/><line x1="260" y1="260" x2="433" y2="360"/><line x1="260" y1="260" x2="87" y2="360"/><line x1="260" y1="260" x2="433" y2="160"/></g>
+    <circle cx="260" cy="260" r="62" fill="#13284f" stroke="#5b8cff" stroke-width="3"/>
+    <text x="260" y="278" font-size="52" text-anchor="middle">☸️</text>
+    <g font-size="40" text-anchor="middle">
+      <circle cx="260" cy="60" r="44" fill="#0d3a2c" stroke="#34d399" stroke-width="2.5"/><text x="260" y="74">🧠</text>
+      <circle cx="433" cy="360" r="44" fill="#4a1d28" stroke="#fb7185" stroke-width="2.5"/><text x="433" y="374">🛡️</text>
+      <circle cx="87" cy="360" r="44" fill="#3a2e0c" stroke="#fbbf24" stroke-width="2.5"/><text x="87" y="374">🚦</text>
+      <circle cx="433" cy="160" r="36" fill="#2a1f4a" stroke="#a78bfa" stroke-width="2.5"/><text x="433" y="173" font-size="32">📈</text>
+    </g>
+  </svg>
+</section>
+
+<section class="slide statement">
+  <div class="big">Tu modelo funciona en un portátil.<br><span class="grad">¿Y ahora qué?</span></div>
+  <p class="lead">Llevarlo a producción, con usuarios reales, varios equipos y un presupuesto, plantea preguntas que no aparecen en la demo.</p>
+</section>
+
+<section class="slide">
+  <h2>Al terminar, sabrás…</h2>
+  <div class="cols c3">
+    <div class="card"><div class="ic g">🧠</div><h3>Servir tus propios modelos</h3><p>En Kubernetes, con una API compatible con OpenAI.</p></div>
+    <div class="card"><div class="ic r">🛡️</div><h3>Ejecutar agentes sin riesgo</h3><p>El código que escribe un modelo, aislado del resto del clúster.</p></div>
+    <div class="card"><div class="ic a">🚦</div><h3>Gobernar el acceso</h3><p>Una sola entrada para todos los modelos, con límites y métricas.</p></div>
+  </div>
+  <p class="note bottom">Fuera de alcance: entrenar modelos, comparar cuál es "el mejor" y programar agentes.</p>
+</section>
+
+<section class="slide">
+  <h2>Kubernetes ya está. Faltan cuatro piezas.</h2>
+  <p class="lead" style="margin:-10px 0 26px">Las aplicaciones ya corren en Kubernetes. La IA aporta problemas nuevos que no resuelve solo.</p>
+  <div class="cols c2" style="gap:20px">
+    <div class="card"><div class="row" style="display:flex;gap:18px"><div class="ic g" style="flex:none">🧠</div><div><h3>Un modelo no es una web</h3><p>Arranca en minutos y vive en memoria. <b style="color:#6ee7b7">→ Servidor de inferencia</b></p></div></div></div>
+    <div class="card"><div style="display:flex;gap:18px"><div class="ic r" style="flex:none">🧪</div><div><h3>El agente ejecuta código ajeno</h3><p>Comparte kernel y red con todo. <b style="color:#fda4af">→ Agent Sandbox</b></p></div></div></div>
+    <div class="card"><div style="display:flex;gap:18px"><div class="ic a" style="flex:none">🔑</div><div><h3>Muchas apps, muchos modelos</h3><p>Claves repartidas y gasto sin control. <b style="color:#fcd34d">→ AI Gateway</b></p></div></div></div>
+    <div class="card"><div style="display:flex;gap:18px"><div class="ic v" style="flex:none">📈</div><div><h3>Hay que operarlo</h3><p>¿Va lento? ¿Cuándo escalar? <b style="color:#c4b5fd">→ Métricas y autoescalado</b></p></div></div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Cómo encaja todo</h2>
+  <div class="diag">
+  <svg viewBox="0 0 1100 430">
+    <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b8cff"/></marker></defs>
+    <rect x="10" y="150" width="130" height="90" rx="16" fill="#111a30" stroke="#22325a"/><text x="75" y="190" fill="#eef3ff" font-size="20" text-anchor="middle" font-weight="700">Apps y</text><text x="75" y="214" fill="#eef3ff" font-size="20" text-anchor="middle" font-weight="700">agentes</text>
+    <rect x="200" y="130" width="190" height="130" rx="18" fill="#13284f" stroke="#fbbf24" stroke-width="2.5"/><text x="295" y="180" fill="#fff" font-size="25" text-anchor="middle" font-weight="800">AI Gateway</text><text x="295" y="208" fill="#fde68a" font-size="16" text-anchor="middle">rutas · tokens · claves</text>
+    <rect x="470" y="20" width="300" height="150" rx="18" fill="#0d3a2c" stroke="#34d399" stroke-width="2.5"/><text x="620" y="56" fill="#fff" font-size="23" text-anchor="middle" font-weight="800">Modelos propios</text>
+    <rect x="495" y="88" width="70" height="56" rx="10" fill="#111a30" stroke="#34d399"/><text x="530" y="122" fill="#fff" font-size="22" text-anchor="middle">🧠</text>
+    <rect x="585" y="88" width="70" height="56" rx="10" fill="#111a30" stroke="#34d399"/><text x="620" y="122" fill="#fff" font-size="22" text-anchor="middle">🧠</text>
+    <rect x="675" y="88" width="70" height="56" rx="10" fill="#111a30" stroke="#34d399"/><text x="710" y="122" fill="#fff" font-size="22" text-anchor="middle">🧠</text>
+    <rect x="470" y="200" width="300" height="80" rx="18" fill="#3a2e0c" stroke="#fbbf24" stroke-width="2"/><text x="620" y="236" fill="#fff" font-size="21" text-anchor="middle" font-weight="800">Proveedores externos</text><text x="620" y="260" fill="#fde68a" font-size="16" text-anchor="middle">Amazon Bedrock y otros</text>
+    <rect x="470" y="310" width="300" height="100" rx="18" fill="#4a1d28" stroke="#fb7185" stroke-width="2.5"/><text x="620" y="350" fill="#fff" font-size="23" text-anchor="middle" font-weight="800">Agent Sandbox</text><text x="620" y="378" fill="#fecdd3" font-size="16" text-anchor="middle">código del agente, aislado</text>
+    <rect x="850" y="120" width="240" height="180" rx="18" fill="#2a1f4a" stroke="#a78bfa" stroke-width="2.5"/><text x="970" y="170" fill="#fff" font-size="23" text-anchor="middle" font-weight="800">Observabilidad</text><text x="970" y="204" fill="#ddd6fe" font-size="17" text-anchor="middle">métricas · paneles</text><text x="970" y="230" fill="#ddd6fe" font-size="17" text-anchor="middle">autoescalado</text>
+    <path d="M140 195 H198" stroke="#5b8cff" stroke-width="3" marker-end="url(#a)"/>
+    <path d="M390 175 C430 150 440 110 468 100" stroke="#5b8cff" stroke-width="3" fill="none" marker-end="url(#a)"/>
+    <path d="M390 220 C420 225 440 235 468 238" stroke="#5b8cff" stroke-width="3" fill="none" marker-end="url(#a)"/>
+    <path d="M140 225 C250 330 380 360 468 360" stroke="#fb7185" stroke-width="3" fill="none" stroke-dasharray="2 0" marker-end="url(#a)"/>
+    <path d="M770 95 C810 110 820 150 848 165" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+    <path d="M770 350 C810 330 820 270 848 255" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+  </svg></div>
+</section>
+
+<section class="slide">
+  <h2>¿Por qué tanta infraestructura?</h2>
+  <div class="cols c21 grow">
+    <div>
+      <p class="lead" style="margin-bottom:18px">Cada pieza responde a una pregunta de producción.</p>
+      <ul class="clean" style="font-size:22px">
+        <li><b>¿Dónde corre el modelo?</b> <span class="mut">Nodos con CPU y memoria suficientes</span></li>
+        <li><b>¿Dónde ejecuto código no fiable?</b> <span class="mut">Nodo aparte con gVisor</span></li>
+        <li><b>¿Quién usa qué y cuánto gasta?</b> <span class="mut">AI Gateway</span></li>
+        <li><b>¿Cómo uso un modelo externo sin claves?</b> <span class="mut">Bedrock + Pod Identity</span></li>
+        <li><b>¿Va bien? ¿Cuándo escalo?</b> <span class="mut">Prometheus, Grafana, KEDA</span></li>
+      </ul>
+    </div>
+    <div class="card hl" style="text-align:center;padding:34px 26px">
+      <p class="mut" style="font-size:19px">El laboratorio en AWS</p>
+      <div class="kpi grad" style="margin:12px 0">≈ 1,1<small>USD/h</small></div>
+      <p style="font-size:19px">Se crea con Terraform y se destruye al terminar.</p>
+      <p class="mut" style="font-size:17px;margin-top:14px">Con GPU: ≈ 1–2 USD/h <b>por cada nodo GPU</b>, aunque esté parado.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Algo para cada nivel</h2>
+  <div class="cols c3">
+    <div class="card"><span class="pill g">Fundamentos</span><h3 style="margin-top:16px">Si empiezas</h3><p>Qué es cada pieza y por qué existe.</p></div>
+    <div class="card"><span class="pill">Práctica</span><h3 style="margin-top:16px">Si ya usas Kubernetes</h3><p>Manifiestos reales y demos en vivo.</p></div>
+    <div class="card"><span class="pill r">Avanzado</span><h3 style="margin-top:16px">Si eres experto</h3><p>Internals, límites y problemas reales.</p></div>
+  </div>
+  <p class="note bottom">Cada diapositiva lleva su nivel arriba a la derecha.</p>
+</section>
+
+<section class="slide">
+  <h2>Agenda</h2>
+  <div class="agenda">
+    <div class="it"><span class="t">16:30</span><span class="b" style="background:#5b8cff">0</span><span class="x">Por qué estamos aquí</span><span class="d">objetivo y arquitectura</span></div>
+    <div class="it"><span class="t">16:45</span><span class="b" style="background:#3b82f6">1</span><span class="x">Kubernetes como plataforma para IA</span><span class="d">demo · recursos y GPU</span></div>
+    <div class="it"><span class="t">17:15</span><span class="b" style="background:#10b981">2</span><span class="x">Servicios de inferencia</span><span class="d">demo · un modelo propio</span></div>
+    <div class="it pause"><span class="t dim">18:05</span><span></span><span class="x">☕ Pausa</span><span></span></div>
+    <div class="it"><span class="t">18:15</span><span class="b" style="background:#f43f5e">3</span><span class="x">Aislamiento de agentes</span><span class="d">demo · código hostil</span></div>
+    <div class="it"><span class="t">18:55</span><span class="b" style="background:#f59e0b">4</span><span class="x">AI Gateway y control de tráfico</span><span class="d">demo · rutas y límites</span></div>
+    <div class="it pause"><span class="t dim">19:40</span><span></span><span class="x">☕ Pausa</span><span></span></div>
+    <div class="it"><span class="t">19:50</span><span class="b" style="background:#8b5cf6">5</span><span class="x">Observabilidad, seguridad y escalado</span><span class="d">demo · bajo carga</span></div>
+    <div class="it"><span class="t">20:15</span><span class="b" style="background:#64748b">✓</span><span class="x">Cierre y preguntas</span><span class="d"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Dos entornos, los mismos manifiestos</h2>
+  <div class="cols c2">
+    <div class="card hl"><div class="ic">☁️</div><h3>Amazon EKS · demos en vivo</h3>
+      <ul class="clean sm"><li>Kubernetes 1.35, nodos sin GPU</li><li>Modelo propio: SmolLM3-3B</li><li>Nodo sandbox con gVisor</li><li>Amazon Bedrock tras el gateway</li></ul></div>
+    <div class="card"><div class="ic g">💻</div><h3>Tu portátil · para practicar</h3>
+      <ul class="clean sm"><li>k3s sobre 3 máquinas virtuales</li><li>Todo salvo Bedrock</li><li>Coste cero</li><li>Laboratorios paso a paso</li></ul></div>
+  </div>
+  <p class="note bottom">🧪 Material completo: presentaciones, laboratorios en Markdown y Terraform.</p>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span><span class="L3">Avanzado</span></div>
+  <h2>Local frente a EKS</h2>
+  <table>
+    <tr><th></th><th>💻 Local (k3s)</th><th>☁️ Amazon EKS</th></tr>
+    <tr><td><b>Nodos</b></td><td>2 VMs de 4 vCPU</td><td>2 × <code>m6i.2xlarge</code> + nodo sandbox</td></tr>
+    <tr><td><b>gVisor</b></td><td>Instalado en cada worker</td><td>Node group propio, con taint</td></tr>
+    <tr><td><b>Credenciales del nodo</b></td><td class="mut">No hay nube</td><td>Un pod normal puede leer el rol IAM</td></tr>
+    <tr><td><b>Bedrock</b></td><td class="mut">—</td><td>Sin claves, con Pod Identity</td></tr>
+    <tr><td><b>Réplica sin sitio</b></td><td>Queda <code>Pending</code></td><td>Con Karpenter, nodo nuevo</td></tr>
+    <tr><td><b>Coste</b></td><td>0</td><td>≈ 1,1 USD/h</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L1">Fundamentos</span></div>
+  <h2>Tres palabras clave</h2>
+  <div class="cols c3">
+    <div class="card"><div class="ic g">⚡</div><h3>Inferencia</h3><p>Usar un modelo ya entrenado para obtener respuestas. Es lo que se despliega y escala.</p></div>
+    <div class="card"><div class="ic r">🤖</div><h3>Agente</h3><p>Programa que usa un modelo para decidir pasos y ejecutar herramientas, incluso código.</p></div>
+    <div class="card"><div class="ic a">🪙</div><h3>Token</h3><p>Trozo de texto que procesa el modelo. Se mide, se limita y se paga por tokens.</p></div>
+  </div>
+</section>
+
+</div>
+<script>(function(){
+const st=document.getElementById('stage'),sl=[...document.querySelectorAll('.slide')];
+let i=0;const bar=document.createElement('div');bar.className='bar';st.appendChild(bar);
+const ft=document.createElement('div');ft.className='foot';st.appendChild(ft);
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);st.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+function show(n){i=Math.max(0,Math.min(sl.length-1,n));sl.forEach((s,k)=>s.classList.toggle('on',k===i));
+ bar.style.width=((i+1)/sl.length*100)+'%';ft.innerHTML='<span>'+document.title+'</span><span>'+(i+1)+' / '+sl.length+'</span>';
+ const f=sl[i].querySelectorAll('.fade');f.forEach(e=>e.classList.remove('show'));sl[i]._f=0;
+ history.replaceState(null,'','#'+(i+1))}
+function next(){const s=sl[i],f=s.querySelectorAll('.fade');if(s._f<f.length){f[s._f++].classList.add('show')}else show(i+1)}
+function prev(){const s=sl[i];if(s._f>0){s.querySelectorAll('.fade')[--s._f].classList.remove('show')}else show(i-1)}
+addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(sl.length-1);
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+st.addEventListener('click',e=>{if(e.clientX>innerWidth*0.3)next();else prev()});
+show(parseInt(location.hash.slice(1)||'1')-1);
+})();
+</script></body></html>

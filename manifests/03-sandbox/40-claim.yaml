@@ -1,0 +1,10 @@
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxClaim
+metadata:
+  name: agente-1
+  namespace: agentes
+spec:
+  warmPoolRef:
+    name: python-pool
+  lifecycle:
+    shutdownPolicy: Delete

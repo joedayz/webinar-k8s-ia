@@ -1,0 +1,22 @@
+# Escala el modelo por peticiones en cola, no por CPU.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: llm
+  namespace: default
+spec:
+  scaleTargetRef:
+    name: llm
+  minReplicaCount: 1
+  maxReplicaCount: 3
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 180   # evita quitar réplicas por un bache de tráfico
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://kps-kube-prometheus-stack-prometheus.monitoring.svc:9090
+        query: sum(llamacpp:requests_processing{namespace="default"}) + sum(llamacpp:requests_deferred{namespace="default"})
+        threshold: "2"

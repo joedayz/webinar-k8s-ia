@@ -1,0 +1,12 @@
+# Pod con runtime normal (runc) para comparar el kernel que ve el proceso.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-normal
+  namespace: agentes
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: py
+      image: python:3.12-slim
+      command: ["sleep", "infinity"]

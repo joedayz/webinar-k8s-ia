@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3 · Aislamiento de agentes</title>
+<style>:root{
+  --bg:#070b17;--card:#111a30;--card2:#0d1528;--line:#22325a;--tx:#eef3ff;--mut:#9aabd0;--dim:#5f719a;
+  --blue:#5b8cff;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--violet:#a78bfa;
+  --acc:var(--blue);--acc2:var(--cyan);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#03060e;color:var(--tx);font-family:Inter,-apple-system,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;border-radius:14px;
+  background:radial-gradient(900px 520px at 0% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 60%),
+             radial-gradient(700px 500px at 100% 100%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 60%),var(--bg);
+  box-shadow:0 24px 90px #000c}
+.slide{position:absolute;inset:0;padding:58px 76px 70px;display:none;flex-direction:column;animation:in .4s ease}
+.slide.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* tipografía */
+h1{font-size:64px;line-height:1.05;font-weight:850;letter-spacing:-.025em}
+h2{font-size:42px;line-height:1.12;font-weight:800;letter-spacing:-.02em;margin-bottom:28px}
+h3{font-size:24px;font-weight:750;margin-bottom:6px}
+p,li{font-size:24px;line-height:1.45;color:#d6e0f7}
+.lead{font-size:26px;color:var(--mut);line-height:1.45;max-width:1000px}
+.sm,.sm p,.sm li{font-size:20px}
+.mut{color:var(--mut)}.dim{color:var(--dim)}
+b,strong{color:#fff;font-weight:750}
+.grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+ul.clean{list-style:none;padding:0}ul.clean li{margin:10px 0;padding-left:34px;position:relative}
+ul.clean li:before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:4px;background:var(--acc)}
+ul.check{list-style:none;padding:0}ul.check li{margin:12px 0;padding-left:44px;position:relative}
+ul.check li:before{content:"✓";position:absolute;left:0;top:.05em;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--green) 22%,transparent);color:var(--green);font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+ul.cross li:before{content:"✕";background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
+code{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;background:#0a1226;border:1px solid var(--line);padding:1px 8px;border-radius:7px;font-size:.84em;color:#a5ecff}
+pre{font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;background:#050a18;border:1px solid var(--line);border-radius:14px;padding:20px 24px;font-size:19px;line-height:1.5;color:#cfe6ff;white-space:pre;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff08}
+pre .c{color:#62759f}pre .k{color:#ffb86c}pre .s{color:#86efac}pre .h{color:#f9a8d4}
+
+/* layout */
+.cols{display:grid;gap:28px;align-items:stretch}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.c12{grid-template-columns:1fr 1.4fr}.c21{grid-template-columns:1.4fr 1fr}
+.grow{flex:1;min-height:0}
+.center{align-items:center;justify-content:center;text-align:center}
+.bottom{margin-top:auto}
+
+/* tarjetas */
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:20px;padding:24px 26px;box-shadow:0 10px 30px #0006}
+.card p{font-size:21px;color:var(--mut)}
+.card.hl{border-color:color-mix(in srgb,var(--acc) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent),0 14px 40px #0008}
+.card.warn{border-color:#fbbf2490}.card.bad{border-color:#fb718590}.card.good{border-color:#34d39990}
+.ic{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px;
+  background:color-mix(in srgb,var(--acc) 18%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.ic.g{background:#34d39922;border-color:#34d39966}.ic.a{background:#fbbf2422;border-color:#fbbf2466}.ic.r{background:#fb718522;border-color:#fb718566}.ic.v{background:#a78bfa22;border-color:#a78bfa66}.ic.c{background:#22d3ee22;border-color:#22d3ee66}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:999px;
+  background:color-mix(in srgb,var(--acc) 16%,transparent);color:color-mix(in srgb,var(--acc) 70%,white);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);width:max-content}
+.pill.a{background:#fbbf2420;color:#fcd34d;border-color:#fbbf2460}.pill.g{background:#34d39920;color:#6ee7b7;border-color:#34d39960}.pill.r{background:#fb718520;color:#fda4af;border-color:#fb718560}
+
+/* niveles */
+.lvl{position:absolute;top:24px;right:30px;display:flex;gap:8px}
+.lvl span{font-size:13px;font-weight:750;padding:4px 12px;border-radius:999px;border:1px solid;background:#0008}
+.L1{color:var(--green);border-color:#34d39977}.L2{color:#8fb0ff;border-color:#5b8cff77}.L3{color:#fda4af;border-color:#fb718577}
+
+/* números grandes */
+.kpi{font-size:76px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.kpi small{font-size:30px;font-weight:700;color:var(--mut);margin-left:6px}
+
+/* tablas */
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:21px;background:var(--card2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th{color:var(--acc2);text-align:left;padding:14px 18px;font-size:15px;text-transform:uppercase;letter-spacing:.07em;background:#0b1430;border-bottom:1px solid var(--line)}
+td{padding:13px 18px;border-bottom:1px solid #1a2747;color:#d6e0f7;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--green);font-weight:700}td.bad{color:var(--red);font-weight:700}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+
+/* portada y secciones */
+.hero{justify-content:center}
+.hero .kicker{font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2);margin-bottom:22px}
+.hero h1{font-size:76px;margin-bottom:22px}
+.hero .sub{font-size:32px;color:#cfe0ff;font-weight:600}
+.hero .who{margin-top:56px;display:flex;gap:18px;align-items:center;font-size:21px;color:var(--mut)}
+.hero .who b{font-size:24px}
+.sec{justify-content:center}
+.sec .n{font-size:180px;font-weight:900;line-height:.85;letter-spacing:-.05em;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.95}
+.sec h1{margin-top:22px;font-size:64px;max-width:1000px}
+.sec .sub{font-size:28px;color:var(--mut);margin-top:16px}
+.statement{justify-content:center}
+.statement .big{font-size:60px;font-weight:850;line-height:1.15;letter-spacing:-.02em;max-width:1080px}
+.statement .lead{margin-top:28px}
+
+/* demo */
+.demo{justify-content:center;background:linear-gradient(135deg,#fbbf2412,transparent 55%)}
+.demo .tag{font-size:22px;font-weight:900;letter-spacing:.2em;color:#111;background:var(--amber);padding:8px 18px;border-radius:10px;width:max-content;margin-bottom:22px}
+.demo h1{font-size:58px;margin-bottom:34px;max-width:1080px}
+.demo .term{position:absolute;right:70px;bottom:78px;width:430px;font-family:"JetBrains Mono",Menlo,monospace;font-size:16px;background:#050a18;border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:#8be28b;opacity:.9}
+.demo .term:before{content:"● ● ●";display:block;color:#3b4b72;font-size:12px;margin-bottom:8px;letter-spacing:3px}
+
+/* pasos */
+.steps{display:flex;gap:16px;align-items:stretch}
+.steps .st{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.steps .st .num{width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:20px}
+.steps .arrow{display:flex;align-items:center;color:var(--dim);font-size:30px}
+
+/* agenda */
+.agenda{display:flex;flex-direction:column;gap:7px;margin-top:-8px}
+.agenda .it{display:grid;grid-template-columns:110px 54px 1fr 360px;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 20px}
+.agenda .it .t{font-size:20px;font-weight:800;color:var(--acc2)}
+.agenda .it .b{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff}
+.agenda .it .x{font-size:22px;font-weight:700}
+.agenda .it .d{font-size:17px;color:var(--mut)}
+.agenda .it.pause{background:transparent;border-style:dashed;padding:3px 20px}
+.agenda .it.pause .x{font-size:18px;color:var(--mut);font-weight:600}
+
+/* diagramas */
+.diag{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.diag svg{width:100%;height:100%}
+svg text{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* animación por pasos */
+.fade{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}.fade.show{opacity:1;transform:none}
+
+/* pie */
+.foot{position:absolute;left:76px;right:76px;bottom:22px;display:flex;justify-content:space-between;font-size:14px;color:#4d5f88}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.note{font-size:18px;color:var(--dim);margin-top:18px}
+.lab{display:inline-flex;gap:10px;align-items:center;font-size:18px;color:var(--mut);background:#0a1226;border:1px solid var(--line);border-radius:999px;padding:6px 16px;width:max-content}
+
+@media print{html,body{overflow:visible;background:#fff}#stage{position:static;transform:none!important;box-shadow:none;border-radius:0;height:auto}.slide{display:flex!important;position:relative;height:720px;page-break-after:always}.fade{opacity:1}}
+
+.hero-art{position:absolute;right:40px;top:50%;transform:translateY(-50%);width:520px;height:520px;opacity:.95}
+
+/* centrar el contenido en el espacio bajo el título */
+.slide:not(.hero):not(.sec):not(.statement):not(.demo) > h2 + *{margin-top:auto}
+.slide:not(.hero):not(.sec):not(.statement):not(.demo) > :last-child{margin-bottom:auto}
+.slide > .diag{margin-top:0!important;margin-bottom:0!important}
+.slide > p.lead + *{margin-top:0}
+
+:root{--acc:#f43f5e;--acc2:#fb923c}</style></head>
+<body>
+<div id="stage">
+<!--title:3 · Aislamiento de agentes-->
+<!--accent:#f43f5e,#fb923c-->
+
+<section class="slide sec">
+  <div class="n">03</div>
+  <h1>Aislamiento y sandboxing de agentes</h1>
+  <p class="sub">Ejecutar código que no escribiste tú</p>
+</section>
+
+<section class="slide statement">
+  <div class="big">Un agente escribe código…<br><span class="grad">y lo ejecuta.</span></div>
+  <p class="lead">Ese código sale de un modelo, que a su vez leyó texto de usuarios, webs o documentos. Si alguien esconde instrucciones en ese texto, el modelo puede obedecerlas: es la <b>inyección de prompt</b>.</p>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L1">Fundamentos</span></div>
+  <h2>¿Qué podría hacer ese código?</h2>
+  <div class="cols c3" style="gap:18px">
+    <div class="card"><div class="ic r">🔑</div><h3>Robar credenciales</h3><p>Tokens del pod o el rol del nodo en la nube.</p></div>
+    <div class="card"><div class="ic r">🌐</div><h3>Sacar datos</h3><p>Enviarlos a cualquier servidor de internet.</p></div>
+    <div class="card"><div class="ic r">🕸️</div><h3>Moverse por el clúster</h3><p>Hablar con otros pods o con el API server.</p></div>
+    <div class="card"><div class="ic a">🔥</div><h3>Agotar recursos</h3><p>CPU y memoria sin límite.</p></div>
+    <div class="card"><div class="ic a">💥</div><h3>Atacar el nodo</h3><p>Una vulnerabilidad del kernel afecta a todos.</p></div>
+    <div class="card hl"><div class="ic g">🛡️</div><h3>La regla</h3><p>Trátalo como código de un desconocido.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L1">Fundamentos</span><span class="L2">Práctica</span></div>
+  <h2>Un contenedor no es una caja fuerte</h2>
+  <div class="diag">
+  <svg viewBox="0 0 1100 360">
+    <g font-size="19" font-weight="750" fill="#fff" text-anchor="middle">
+      <text x="270" y="26" font-size="22" fill="#fb7185">Contenedor normal</text>
+      <rect x="40" y="46" width="460" height="290" rx="20" fill="#111a30" stroke="#22325a"/>
+      <rect x="70" y="72" width="190" height="80" rx="14" fill="#4a1d28" stroke="#fb7185" stroke-width="2"/><text x="165" y="104">🤖 Agente</text><text x="165" y="130" font-size="14" fill="#fecdd3" font-weight="500">código no fiable</text>
+      <rect x="280" y="72" width="190" height="80" rx="14" fill="#111a30" stroke="#22325a"/><text x="375" y="118">Otros pods</text>
+      <rect x="70" y="190" width="400" height="64" rx="14" fill="#4a1d28" stroke="#fb7185" stroke-width="2.5"/><text x="270" y="229">Kernel del nodo · compartido</text>
+      <text x="270" y="300" font-size="17" fill="#fbbf24" font-weight="700">Un fallo del kernel afecta a todo el nodo</text>
+      <text x="830" y="26" font-size="22" fill="#34d399">Con gVisor</text>
+      <rect x="600" y="46" width="460" height="290" rx="20" fill="#111a30" stroke="#22325a"/>
+      <rect x="630" y="72" width="190" height="80" rx="14" fill="#4a1d28" stroke="#fb7185" stroke-width="2"/><text x="725" y="104">🤖 Agente</text><text x="725" y="130" font-size="14" fill="#fecdd3" font-weight="500">código no fiable</text>
+      <rect x="840" y="72" width="190" height="80" rx="14" fill="#111a30" stroke="#22325a"/><text x="935" y="118">Otros pods</text>
+      <rect x="630" y="166" width="190" height="56" rx="14" fill="#0d3a2c" stroke="#34d399" stroke-width="2.5"/><text x="725" y="200" font-size="17">🛡️ Kernel propio</text>
+      <rect x="630" y="238" width="400" height="50" rx="14" fill="#111a30" stroke="#22325a"/><text x="830" y="270" font-size="17">Kernel del nodo · casi sin exponer</text>
+      <text x="830" y="318" font-size="17" fill="#6ee7b7" font-weight="700">gVisor atiende las llamadas del agente</text>
+    </g>
+  </svg></div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Cinco capas, no una</h2>
+  <div class="cols" style="grid-template-columns:repeat(5,1fr);gap:14px">
+    <div class="card" style="padding:20px"><div class="ic r">🧱</div><h3 style="font-size:21px">Runtime aislado</h3><p class="sm">gVisor o Kata</p></div>
+    <div class="card" style="padding:20px"><div class="ic a">👤</div><h3 style="font-size:21px">Sin privilegios</h3><p class="sm">No root, sin capacidades</p></div>
+    <div class="card" style="padding:20px"><div class="ic v">🔑</div><h3 style="font-size:21px">Sin credenciales</h3><p class="sm">Ni token ni claves</p></div>
+    <div class="card" style="padding:20px"><div class="ic c">🚫</div><h3 style="font-size:21px">Sin red</h3><p class="sm">Solo DNS</p></div>
+    <div class="card" style="padding:20px"><div class="ic g">⏳</div><h3 style="font-size:21px">Con caducidad</h3><p class="sm">Límites y fecha de fin</p></div>
+  </div>
+  <p class="lead" style="margin-top:30px">Cada capa frena un ataque distinto. Juntas, el daño posible es pequeño.</p>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span><span class="L3">Avanzado</span></div>
+  <h2>Elegir el aislamiento</h2>
+  <table>
+    <tr><th></th><th>runc</th><th>gVisor</th><th>Kata · Firecracker</th></tr>
+    <tr><td><b>Cómo aísla</b></td><td>Kernel compartido</td><td>Kernel en espacio de usuario</td><td>Micro-VM con su kernel</td></tr>
+    <tr><td><b>Aislamiento</b></td><td>Básico</td><td class="ok">Fuerte</td><td class="ok">Máximo</td></tr>
+    <tr><td><b>Coste</b></td><td>Ninguno</td><td>Algo más lento en disco y red</td><td>Más memoria y arranque</td></tr>
+    <tr><td><b>En AWS</b></td><td>Cualquier nodo</td><td class="ok">Cualquier nodo Linux</td><td>Instancias <code>.metal</code></td></tr>
+  </table>
+  <p class="note">En el laboratorio, gVisor: funciona en EC2 normal y en máquinas virtuales sin KVM.</p>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Agent Sandbox</h2>
+  <div class="cols c2">
+    <div>
+      <p class="lead" style="margin-bottom:20px">Proyecto de <b>Kubernetes SIG Apps</b> para gestionar entornos aislados, con estado y de una sola instancia.</p>
+      <ul class="clean">
+        <li>Identidad estable y disco propio</li>
+        <li>Pausa, caducidad y piscinas precalentadas</li>
+        <li>El aislamiento lo pone gVisor o Kata</li>
+      </ul>
+    </div>
+    <div class="card"><h3>¿Por qué no un Deployment?</h3>
+      <p style="margin-top:8px">Un Deployment es sin estado y replicado. Un StatefulSet de 1 réplica no caduca ni se precalienta.</p>
+      <p class="sm mut" style="margin-top:16px">Versión: <b>v1.0.12</b> · API <code>agents.x-k8s.io</code></p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Cuatro recursos, un flujo</h2>
+  <div class="diag">
+  <svg viewBox="0 0 1100 330">
+    <defs><marker id="e" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fb923c"/></marker></defs>
+    <g font-size="20" font-weight="800" fill="#fff" text-anchor="middle">
+      <rect x="20" y="20" width="240" height="105" rx="18" fill="#2a1f4a" stroke="#a78bfa" stroke-width="2.5"/><text x="140" y="60">📐 Template</text><text x="140" y="92" font-size="15" fill="#ddd6fe" font-weight="500">imagen · runtime · red</text>
+      <rect x="360" y="20" width="250" height="105" rx="18" fill="#0d3a2c" stroke="#34d399" stroke-width="2.5"/><text x="485" y="60">🔥 WarmPool</text><text x="485" y="92" font-size="15" fill="#a7f3d0" font-weight="500">N sandboxes ya en marcha</text>
+      <rect x="360" y="205" width="250" height="105" rx="18" fill="#13284f" stroke="#5b8cff" stroke-width="2.5"/><text x="485" y="245">🙋 Claim</text><text x="485" y="277" font-size="15" fill="#bfd3ff" font-weight="500">"necesito un sandbox"</text>
+      <rect x="720" y="110" width="220" height="105" rx="18" fill="#4a1d28" stroke="#fb7185" stroke-width="2.5"/><text x="830" y="152">📦 Sandbox</text><text x="830" y="184" font-size="15" fill="#fecdd3" font-weight="500">el entorno aislado</text>
+    </g>
+    <g stroke="#fb923c" stroke-width="3" fill="none" marker-end="url(#e)"><path d="M260 72 H358"/><path d="M610 85 C660 95 690 125 718 140"/><path d="M610 255 C660 245 690 210 718 190"/></g>
+    <g font-size="15" fill="#9aabd0" font-weight="700"><text x="309" y="60" text-anchor="middle">usa</text><text x="676" y="96">precalienta</text><text x="676" y="266">adopta uno</text></g>
+    <text x="1010" y="172" font-size="16" fill="#fde68a" text-anchor="middle" font-weight="800">al instante</text>
+  </svg></div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Un template endurecido</h2>
+  <div class="cols c21">
+    <pre>kind: SandboxTemplate
+spec:
+  podTemplate:
+    spec:
+      <span class="k">runtimeClassName: gvisor</span>
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true }
+      containers:
+      - image: python:3.12-slim
+        securityContext:
+          capabilities: { drop: [ALL] }
+  <span class="k">networkPolicy:</span>
+    egress:                      <span class="c"># solo DNS</span>
+    - ports: [{ port: 53 }]</pre>
+    <ul class="clean">
+      <li><b>Kernel</b> propio</li>
+      <li><b>Sin token</b> de Kubernetes</li>
+      <li><b>No root</b>, sin capacidades</li>
+      <li><b>Sin red</b> salvo DNS</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L3">Avanzado</span></div>
+  <h2>Lo que gVisor no arregla</h2>
+  <div class="cols c3">
+    <div class="card"><div class="ic c">🌐</div><h3>La red</h3><p>gVisor aísla el kernel, no corta internet. Eso es la NetworkPolicy.</p></div>
+    <div class="card"><div class="ic a">☁️</div><h3>Los metadatos</h3><p>En AWS, bloquea <code>169.254.169.254</code> o limita IMDS a un salto.</p></div>
+    <div class="card"><div class="ic r">🔑</div><h3>Tus claves</h3><p>Lo que le das al agente, el agente lo puede filtrar.</p></div>
+  </div>
+  <p class="note">Antes de ofrecer sandboxes a terceros: modelo de amenazas del proyecto, <code>docs/security/threat_model.md</code>.</p>
+</section>
+
+<section class="slide demo">
+  <div class="tag">DEMO</div>
+  <h1>El mismo código, dos mundos</h1>
+  <ul class="check">
+    <li>Un sandbox listo al instante desde el warm pool</li>
+    <li>Código hostil en un pod normal y en el sandbox</li>
+    <li>En EKS: ¿puede leer las credenciales del nodo?</li>
+  </ul>
+  <div class="term">$ uname -r<br><span style="color:#fb7185">6.12.115-140.210.amzn2023</span> <span style="color:#5f719a"># normal</span><br><span style="color:#34d399">4.19.0-gvisor</span>      <span style="color:#5f719a"># sandbox</span></div>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Lo que vimos</h2>
+  <table>
+    <tr><th>Intento del código hostil</th><th>Pod normal</th><th>Sandbox</th></tr>
+    <tr><td>¿Qué kernel ve?</td><td>El del nodo</td><td class="ok">El de gVisor</td></tr>
+    <tr><td>Salir a internet</td><td class="bad">Lo consigue</td><td class="ok">Bloqueado</td></tr>
+    <tr><td>Leer el rol IAM del nodo <span class="mut sm">(EKS)</span></td><td class="bad">Lo consigue</td><td class="ok">Bloqueado</td></tr>
+    <tr><td>Llegar al API server</td><td class="warn">Hay ruta</td><td class="ok">Bloqueado</td></tr>
+    <tr><td>Usuario</td><td class="bad">root</td><td class="ok">uid 1000</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="lvl"><span class="L2">Práctica</span></div>
+  <h2>Cómo lo usa un agente</h2>
+  <div class="steps">
+    <div class="st"><div class="num">1</div><h3>Pide</h3><p class="sm">Crea una <code>SandboxClaim</code> con el SDK de Python.</p></div>
+    <div class="arrow">→</div>
+    <div class="st"><div class="num">2</div><h3>Ejecuta</h3><p class="sm">Envía el código que generó el modelo.</p></div>
+    <div class="arrow">→</div>
+    <div class="st"><div class="num">3</div><h3>Recoge</h3><p class="sm">Devuelve la salida al modelo.</p></div>
+    <div class="arrow">→</div>
+    <div class="st"><div class="num">4</div><h3>Caduca</h3><p class="sm">El sandbox se borra solo.</p></div>
+  </div>
+  <p class="note">SDK: <code>pip install k8s-agent-sandbox</code> · Sandbox Router para llegar al pod.</p>
+</section>
+
+<section class="slide">
+  <h2>Para llevarse</h2>
+  <ul class="check" style="font-size:26px">
+    <li>El código que genera un modelo es código de un desconocido.</li>
+    <li>Agent Sandbox organiza. gVisor o Kata aíslan.</li>
+    <li>Aislar es sumar capas: runtime, privilegios, credenciales, red y caducidad.</li>
+    <li>El warm pool cambia recursos reservados por arranque instantáneo.</li>
+  </ul>
+  <span class="lab" style="margin-top:34px">🧪 Para practicar: <b>lab-03-sandbox.md</b></span>
+</section>
+
+</div>
+<script>(function(){
+const st=document.getElementById('stage'),sl=[...document.querySelectorAll('.slide')];
+let i=0;const bar=document.createElement('div');bar.className='bar';st.appendChild(bar);
+const ft=document.createElement('div');ft.className='foot';st.appendChild(ft);
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);st.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+function show(n){i=Math.max(0,Math.min(sl.length-1,n));sl.forEach((s,k)=>s.classList.toggle('on',k===i));
+ bar.style.width=((i+1)/sl.length*100)+'%';ft.innerHTML='<span>'+document.title+'</span><span>'+(i+1)+' / '+sl.length+'</span>';
+ const f=sl[i].querySelectorAll('.fade');f.forEach(e=>e.classList.remove('show'));sl[i]._f=0;
+ history.replaceState(null,'','#'+(i+1))}
+function next(){const s=sl[i],f=s.querySelectorAll('.fade');if(s._f<f.length){f[s._f++].classList.add('show')}else show(i+1)}
+function prev(){const s=sl[i];if(s._f>0){s.querySelectorAll('.fade')[--s._f].classList.remove('show')}else show(i-1)}
+addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(sl.length-1);
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+st.addEventListener('click',e=>{if(e.clientX>innerWidth*0.3)next();else prev()});
+show(parseInt(location.hash.slice(1)||'1')-1);
+})();
+</script></body></html>

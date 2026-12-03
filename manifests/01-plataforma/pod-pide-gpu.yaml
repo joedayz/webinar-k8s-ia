@@ -1,0 +1,16 @@
+# Pide una GPU NVIDIA. Sin nodos GPU ni device plugin, el scheduler no encuentra dónde ponerlo.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pide-gpu
+spec:
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+  containers:
+    - name: c
+      image: registry.k8s.io/pause:3.10
+      resources:
+        limits:
+          nvidia.com/gpu: 1
